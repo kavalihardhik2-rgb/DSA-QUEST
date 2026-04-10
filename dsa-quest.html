@@ -1,0 +1,2650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSA Quest — VTU Edition</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --bg2: #111827;
+    --bg3: #1a2332;
+    --card: #162030;
+    --border: #1e3a5f;
+    --accent: #00d4ff;
+    --accent2: #7c3aed;
+    --accent3: #10b981;
+    --accent4: #f59e0b;
+    --danger: #ef4444;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --gold: #fbbf24;
+    --silver: #94a3b8;
+    --font: 'Space Grotesk', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Animated background ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 800px 600px at 10% 20%, rgba(124,58,237,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 600px 400px at 90% 80%, rgba(0,212,255,0.06) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── Screens ── */
+  .screen { display: none; min-height: 100vh; position: relative; z-index: 1; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ══════════════ HOME SCREEN ══════════════ */
+  #home {
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    text-align: center;
+    gap: 2.5rem;
+  }
+
+  .logo-area { position: relative; }
+
+  .logo-title {
+    font-size: clamp(3rem, 8vw, 5rem);
+    font-weight: 700;
+    letter-spacing: -2px;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 50%, var(--accent3) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+    animation: shimmer 3s ease-in-out infinite;
+  }
+
+  @keyframes shimmer {
+    0%,100% { filter: brightness(1); }
+    50% { filter: brightness(1.3); }
+  }
+
+  .logo-sub {
+    font-size: 1rem;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 0.5rem;
+  }
+
+  .tagline {
+    font-size: 1.1rem;
+    color: var(--muted);
+    max-width: 500px;
+  }
+
+  .tagline span {
+    color: var(--accent);
+  }
+
+  .player-setup {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    max-width: 400px;
+  }
+
+  .player-setup label {
+    font-size: 0.85rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .player-setup input {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 20px;
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.2s;
+    text-align: center;
+  }
+  .player-setup input:focus { border-color: var(--accent); }
+  .player-setup input::placeholder { color: var(--muted); }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border: none;
+    border-radius: 12px;
+    padding: 14px 40px;
+    color: white;
+    font-family: var(--font);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s, filter 0.15s;
+    letter-spacing: 0.5px;
+  }
+  .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.15); }
+  .btn-primary:active { transform: scale(0.97); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .btn-secondary {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 28px;
+    color: var(--muted);
+    font-family: var(--font);
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  .stats-bar {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .stat-chip {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .stat-chip span { color: var(--accent3); font-weight: 600; }
+
+  /* ══════════════ WORLD MAP ══════════════ */
+  #worldmap {
+    padding: 2rem;
+    gap: 1.5rem;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .topbar-left { display: flex; align-items: center; gap: 1rem; }
+
+  .player-badge {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    padding: 8px 16px;
+  }
+
+  .avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.9rem; font-weight: 700;
+  }
+
+  .xp-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    padding: 8px 16px;
+  }
+
+  .xp-track {
+    width: 120px; height: 6px;
+    background: var(--bg);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .xp-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    border-radius: 3px;
+    transition: width 0.5s ease;
+  }
+
+  .topbar-right {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  .hearts {
+    display: flex;
+    gap: 4px;
+  }
+  .heart {
+    font-size: 1.2rem;
+    transition: transform 0.2s;
+  }
+  .heart.lost { filter: grayscale(1); transform: scale(0.8); }
+
+  .map-title {
+    text-align: center;
+  }
+  .map-title h2 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .map-title p { color: var(--muted); font-size: 0.95rem; margin-top: 4px; }
+
+  .worlds-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .world-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 1.75rem;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .world-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .world-card:hover { transform: translateY(-4px); border-color: var(--card-accent, var(--accent)); }
+  .world-card:hover::before { opacity: 1; }
+
+  .world-card.locked {
+    opacity: 0.5;
+    cursor: not-allowed;
+    filter: grayscale(0.5);
+  }
+  .world-card.locked:hover { transform: none; }
+
+  .world-card.completed { border-color: var(--accent3); }
+
+  .world-icon {
+    font-size: 2.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .world-name {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .world-desc {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 1rem;
+    line-height: 1.5;
+  }
+
+  .world-progress {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .progress-track {
+    flex: 1; height: 4px;
+    background: var(--bg);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+
+  .progress-text {
+    font-size: 0.8rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .lock-badge {
+    position: absolute;
+    top: 1rem; right: 1rem;
+    font-size: 1.2rem;
+    opacity: 0.6;
+  }
+
+  .star-badge {
+    position: absolute;
+    top: 1rem; right: 1rem;
+    display: flex;
+    gap: 2px;
+  }
+
+  /* ══════════════ LEVEL SELECT ══════════════ */
+  #levelselect {
+    padding: 2rem;
+    gap: 1.5rem;
+  }
+
+  .back-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: var(--font);
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 0;
+    transition: color 0.2s;
+  }
+  .back-btn:hover { color: var(--accent); }
+
+  .levels-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+    max-width: 900px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .level-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.25rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .level-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .level-card.locked-lvl { opacity: 0.4; cursor: not-allowed; }
+  .level-card.locked-lvl:hover { transform: none; }
+  .level-card.done-lvl { border-color: var(--accent3); }
+
+  .level-num {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .level-name {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin: 4px 0;
+  }
+  .level-type {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .level-stars {
+    position: absolute;
+    top: 10px; right: 10px;
+    font-size: 0.9rem;
+  }
+  .difficulty-badge {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  .easy { background: rgba(16,185,129,0.15); color: var(--accent3); }
+  .medium { background: rgba(245,158,11,0.15); color: var(--accent4); }
+  .hard { background: rgba(239,68,68,0.15); color: var(--danger); }
+
+  /* ══════════════ QUIZ SCREEN ══════════════ */
+  #quiz {
+    padding: 2rem;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 1.5rem;
+  }
+
+  .quiz-header {
+    width: 100%;
+    max-width: 800px;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .quiz-meta {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .quiz-breadcrumb {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .question-progress {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .timer-display {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 8px 16px;
+    font-family: var(--mono);
+    font-size: 1rem;
+    font-weight: 600;
+    min-width: 80px;
+    text-align: center;
+    transition: color 0.3s;
+  }
+  .timer-display.urgent { color: var(--danger); border-color: var(--danger); }
+
+  .progress-q-track {
+    width: 100%;
+    max-width: 800px;
+    height: 6px;
+    background: var(--bg3);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-q-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    border-radius: 3px;
+    transition: width 0.3s ease;
+  }
+
+  .question-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+    width: 100%;
+    max-width: 800px;
+  }
+
+  .question-category {
+    font-size: 0.78rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 0.75rem;
+    font-weight: 600;
+  }
+
+  .question-text {
+    font-size: 1.15rem;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+    font-weight: 500;
+  }
+
+  .code-block {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+    font-family: var(--mono);
+    font-size: 0.88rem;
+    line-height: 1.7;
+    overflow-x: auto;
+    color: #a8d8f8;
+    white-space: pre;
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+
+  @media(max-width:600px) { .options-grid { grid-template-columns: 1fr; } }
+
+  .option-btn {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 0.9rem;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    line-height: 1.4;
+  }
+  .option-btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(0,212,255,0.06); }
+  .option-btn.selected-correct { border-color: var(--accent3); background: rgba(16,185,129,0.12); color: var(--accent3); }
+  .option-btn.selected-wrong { border-color: var(--danger); background: rgba(239,68,68,0.12); color: var(--danger); }
+  .option-btn.reveal-correct { border-color: var(--accent3); background: rgba(16,185,129,0.08); }
+  .option-btn:disabled { cursor: not-allowed; }
+
+  .opt-letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px; height: 24px;
+    background: var(--bg);
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .explanation-box {
+    margin-top: 1.25rem;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--muted);
+    animation: slideIn 0.3s ease;
+    display: none;
+  }
+  .explanation-box.visible { display: block; }
+  .explanation-box strong { color: var(--text); }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .quiz-bottom {
+    width: 100%;
+    max-width: 800px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    align-items: center;
+  }
+
+  .score-floating {
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .score-floating span { color: var(--gold); font-weight: 700; }
+
+  /* ══════════════ RESULTS ══════════════ */
+  #results {
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    gap: 2rem;
+    text-align: center;
+  }
+
+  .result-emoji { font-size: 5rem; animation: bounce 0.5s ease; }
+  @keyframes bounce {
+    0% { transform: scale(0); }
+    60% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+  }
+
+  .result-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--gold), var(--accent4));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .result-score-big {
+    font-size: 4rem;
+    font-weight: 700;
+    font-family: var(--mono);
+    color: var(--accent);
+  }
+
+  .result-stats {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .result-stat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.25rem 2rem;
+  }
+  .result-stat-val {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--accent3);
+    font-family: var(--mono);
+  }
+  .result-stat-lbl {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .stars-display {
+    display: flex;
+    gap: 0.5rem;
+    font-size: 2.5rem;
+    justify-content: center;
+  }
+
+  .result-actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  /* ══════════════ LEADERBOARD ══════════════ */
+  #leaderboard {
+    padding: 2rem;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .lb-title {
+    font-size: 2rem;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .lb-table {
+    width: 100%;
+    max-width: 700px;
+    border-collapse: collapse;
+  }
+
+  .lb-table th {
+    text-align: left;
+    padding: 10px 16px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .lb-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(30,58,95,0.4);
+    font-size: 0.95rem;
+  }
+
+  .lb-table tr:first-child td { color: var(--gold); }
+  .lb-table tr:nth-child(2) td { color: var(--silver); }
+  .lb-table tr:nth-child(3) td { color: #cd7f32; }
+
+  .lb-rank { font-family: var(--mono); font-weight: 700; width: 40px; }
+  .lb-you { background: rgba(0,212,255,0.05); border-left: 2px solid var(--accent); }
+
+  /* ══════════════ NOTIFICATIONS ══════════════ */
+  .notif {
+    position: fixed;
+    top: 20px; right: 20px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 20px;
+    font-size: 0.9rem;
+    z-index: 1000;
+    animation: notifIn 0.3s ease;
+    max-width: 300px;
+  }
+  @keyframes notifIn {
+    from { transform: translateX(100px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+  .notif.success { border-color: var(--accent3); color: var(--accent3); }
+  .notif.error { border-color: var(--danger); color: var(--danger); }
+  .notif.info { border-color: var(--accent); color: var(--accent); }
+
+  /* ══════════════ MISC ══════════════ */
+  .flex-row { display: flex; align-items: center; gap: 0.75rem; }
+  .section-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  /* Particles for home */
+  .particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+  .particle {
+    position: absolute;
+    width: 2px; height: 2px;
+    background: var(--accent);
+    border-radius: 50%;
+    opacity: 0;
+    animation: float linear infinite;
+  }
+  @keyframes float {
+    0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.3; }
+    100% { transform: translateY(-10vh) translateX(40px); opacity: 0; }
+  }
+
+  /* Streak badge */
+  .streak-badge {
+    background: linear-gradient(135deg, #f59e0b, #ef4444);
+    border-radius: 20px;
+    padding: 6px 12px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: white;
+  }
+
+  /* ══════════════ SCROLL ══════════════ */
+  #worldmap, #levelselect, #quiz { overflow-y: auto; }
+</style>
+</head>
+<body>
+
+<!-- Particles -->
+<div class="particles" id="particles"></div>
+
+<!-- ═══════════ HOME ═══════════ -->
+<div id="home" class="screen active">
+  <div class="logo-area">
+    <div class="logo-title">DSA Quest</div>
+    <div class="logo-sub">VTU Edition · Data Structures & Algorithms</div>
+  </div>
+
+  <p class="tagline">
+    Master <span>Arrays, Stacks, Trees, Graphs</span> and more through
+    epic challenges. Level up your CS skills!
+  </p>
+
+  <div class="player-setup">
+    <label>Enter your name to begin</label>
+    <input type="text" id="playerName" placeholder="e.g. Arjun K." maxlength="20" />
+    <button class="btn-primary" id="startBtn" onclick="startGame()">⚡ Start Quest</button>
+  </div>
+
+  <div class="stats-bar" id="globalStats">
+    <div class="stat-chip">🌍 Worlds <span>8</span></div>
+    <div class="stat-chip">📝 Questions <span>120+</span></div>
+    <div class="stat-chip">🎓 VTU Syllabus <span>2024</span></div>
+    <div class="stat-chip">⏱ Timed Challenges</div>
+  </div>
+
+  <div id="savedGameArea" style="display:none">
+    <button class="btn-secondary" onclick="loadGame()">📂 Continue Saved Game</button>
+  </div>
+</div>
+
+<!-- ═══════════ WORLD MAP ═══════════ -->
+<div id="worldmap" class="screen">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="player-badge">
+        <div class="avatar" id="avatarInitial">A</div>
+        <div>
+          <div style="font-size:0.9rem;font-weight:600" id="topbarName">Player</div>
+          <div style="font-size:0.75rem;color:var(--muted)" id="topbarLevel">Level 1</div>
+        </div>
+      </div>
+      <div class="xp-bar-wrap">
+        <span style="font-size:0.8rem;color:var(--muted)">XP</span>
+        <div class="xp-track">
+          <div class="xp-fill" id="xpFill" style="width:0%"></div>
+        </div>
+        <span style="font-size:0.8rem;font-family:var(--mono);color:var(--accent)" id="xpLabel">0</span>
+      </div>
+      <div class="streak-badge" id="streakBadge" style="display:none">🔥 <span id="streakNum">0</span></div>
+    </div>
+    <div class="topbar-right">
+      <div class="hearts" id="heartsDisplay"></div>
+      <button class="btn-secondary" style="padding:8px 16px;font-size:0.82rem" onclick="showLeaderboard()">🏆 Board</button>
+    </div>
+  </div>
+
+  <div class="map-title">
+    <h2>Choose Your World</h2>
+    <p>Complete levels to unlock new worlds and earn XP</p>
+  </div>
+
+  <div class="worlds-grid" id="worldsGrid"></div>
+</div>
+
+<!-- ═══════════ LEVEL SELECT ═══════════ -->
+<div id="levelselect" class="screen">
+  <div class="flex-row">
+    <button class="back-btn" onclick="showScreen('worldmap')">← Back to Map</button>
+  </div>
+  <div class="section-title" id="levelWorldTitle">World Levels</div>
+  <p style="text-align:center;color:var(--muted);font-size:0.9rem" id="levelWorldDesc"></p>
+  <div class="levels-grid" id="levelsGrid"></div>
+</div>
+
+<!-- ═══════════ QUIZ ═══════════ -->
+<div id="quiz" class="screen">
+  <div class="quiz-header">
+    <button class="back-btn" onclick="confirmExit()">← Exit</button>
+    <div class="quiz-meta">
+      <div class="quiz-breadcrumb" id="quizBreadcrumb">World · Level</div>
+      <div class="question-progress" id="qProgress">Question 1 of 5</div>
+    </div>
+    <div class="timer-display" id="timerDisplay">⏱ --s</div>
+  </div>
+
+  <div class="progress-q-track">
+    <div class="progress-q-fill" id="qProgressFill" style="width:0%"></div>
+  </div>
+
+  <div class="question-card">
+    <div class="question-category" id="qCategory">Arrays</div>
+    <div class="question-text" id="qText">Question loads here...</div>
+    <div class="code-block" id="qCode" style="display:none"></div>
+    <div class="options-grid" id="optionsGrid"></div>
+    <div class="explanation-box" id="explanationBox"></div>
+  </div>
+
+  <div class="quiz-bottom">
+    <div class="score-floating">Score: <span id="liveScore">0</span></div>
+    <button class="btn-primary" id="nextBtn" onclick="nextQuestion()" style="display:none">Next →</button>
+  </div>
+</div>
+
+<!-- ═══════════ RESULTS ═══════════ -->
+<div id="results" class="screen">
+  <div class="result-emoji" id="resultEmoji">🎉</div>
+  <div class="result-title" id="resultTitle">Excellent!</div>
+  <div class="result-score-big" id="resultScore">0 XP</div>
+  <div class="stars-display" id="starsDisplay"></div>
+  <div class="result-stats" id="resultStats"></div>
+  <div class="result-actions">
+    <button class="btn-secondary" onclick="retryLevel()">↺ Retry</button>
+    <button class="btn-primary" onclick="showScreen('worldmap')">🗺 World Map</button>
+  </div>
+</div>
+
+<!-- ═══════════ LEADERBOARD ═══════════ -->
+<div id="leaderboard" class="screen">
+  <button class="back-btn" onclick="showScreen('worldmap')">← Back</button>
+  <div class="lb-title">🏆 Leaderboard</div>
+  <table class="lb-table" id="lbTable">
+    <thead><tr><th>#</th><th>Player</th><th>XP</th><th>Worlds</th></tr></thead>
+    <tbody id="lbBody"></tbody>
+  </table>
+  <button class="btn-primary" onclick="showScreen('worldmap')">Continue →</button>
+</div>
+
+<script>
+// ════════════════════════════════════════════════
+//                  GAME DATA
+// ════════════════════════════════════════════════
+
+const WORLDS = [
+  {
+    id: 'w1', icon: '📦', name: 'Array Kingdom',
+    desc: 'Master linear data structures — arrays, strings and searching',
+    color: '#00d4ff', levels: 5, xpReward: 50,
+    unlock: 0
+  },
+  {
+    id: 'w2', icon: '📚', name: 'Stack & Queue Realm',
+    desc: 'Explore LIFO and FIFO structures — stacks, queues, deques',
+    color: '#7c3aed', levels: 5, xpReward: 80,
+    unlock: 100
+  },
+  {
+    id: 'w3', icon: '🔗', name: 'Linked List Labyrinth',
+    desc: 'Navigate singly, doubly and circular linked lists',
+    color: '#10b981', levels: 5, xpReward: 100,
+    unlock: 200
+  },
+  {
+    id: 'w4', icon: '🌲', name: 'Tree Canopy',
+    desc: 'Climb binary trees, BST, AVL and expression trees',
+    color: '#f59e0b', levels: 5, xpReward: 120,
+    unlock: 350
+  },
+  {
+    id: 'w5', icon: '🏔', name: 'Graph Summit',
+    desc: 'Traverse graph structures — BFS, DFS, shortest paths',
+    color: '#ef4444', levels: 5, xpReward: 150,
+    unlock: 550
+  },
+  {
+    id: 'w6', icon: '🔍', name: 'Search & Sort Dojo',
+    desc: 'Master sorting algorithms — bubble, merge, quick, heap',
+    color: '#ec4899', levels: 5, xpReward: 140,
+    unlock: 750
+  },
+  {
+    id: 'w7', icon: '⚡', name: 'Hashing Forge',
+    desc: 'Hash functions, collision resolution, hash tables',
+    color: '#06b6d4', levels: 5, xpReward: 160,
+    unlock: 1000
+  },
+  {
+    id: 'w8', icon: '♟', name: 'Algorithm Citadel',
+    desc: 'Dynamic programming, greedy algorithms, complexity',
+    color: '#84cc16', levels: 5, xpReward: 200,
+    unlock: 1300
+  }
+];
+
+// ════════ QUESTION BANK ════════
+const QUESTIONS = {
+  w1: [ // Array Kingdom — 5 levels × 3 questions
+    // Level 1 — Basics
+    [
+      {
+        q: "What is the time complexity of accessing an element at index i in an array?",
+        code: null,
+        opts: ["O(n)", "O(log n)", "O(1)", "O(n²)"],
+        ans: 2,
+        exp: "Arrays store elements in contiguous memory. Direct index calculation (base + i×size) gives O(1) access — the fundamental advantage of arrays.",
+        cat: "Arrays · Basics", diff: "easy"
+      },
+      {
+        q: "In C, what is the index of the last element of an array declared as int arr[10]?",
+        code: null,
+        opts: ["10", "9", "11", "8"],
+        ans: 1,
+        exp: "C arrays are 0-indexed. An array of size 10 has valid indices 0 through 9. Accessing arr[10] is undefined behavior.",
+        cat: "Arrays · Indexing", diff: "easy"
+      },
+      {
+        q: "What does the following code print?",
+        code: `int arr[] = {10, 20, 30, 40, 50};
+printf("%d", arr[2]);`,
+        opts: ["10", "20", "30", "40"],
+        ans: 2,
+        exp: "arr[2] accesses the element at index 2, which is 30 (0→10, 1→20, 2→30).",
+        cat: "Arrays · Basics", diff: "easy"
+      }
+    ],
+    // Level 2 — Searching
+    [
+      {
+        q: "What is the worst-case time complexity of Linear Search?",
+        code: null,
+        opts: ["O(1)", "O(log n)", "O(n)", "O(n log n)"],
+        ans: 2,
+        exp: "Linear search scans each element one by one. In the worst case (element not found or at the end), it checks all n elements → O(n).",
+        cat: "Searching"
+      },
+      {
+        q: "Binary search requires the array to be:",
+        code: null,
+        opts: ["Sorted", "Unsorted", "Filled with distinct values", "Of even length"],
+        ans: 0,
+        exp: "Binary search works by comparing the middle element and eliminating half the search space. This only works correctly on a sorted array.",
+        cat: "Searching"
+      },
+      {
+        q: "For an array of n=1024 elements, how many comparisons does binary search need in the worst case?",
+        code: null,
+        opts: ["10", "512", "1024", "20"],
+        ans: 0,
+        exp: "Binary search has O(log₂ n) complexity. log₂(1024) = 10. So at most 10 comparisons are needed.",
+        cat: "Searching"
+      }
+    ],
+    // Level 3 — 2D Arrays
+    [
+      {
+        q: "In row-major order storage, which element is stored first?",
+        code: null,
+        opts: ["Elements of the last row", "Elements of the first column", "Elements of the first row", "Diagonal elements"],
+        ans: 2,
+        exp: "Row-major order (used in C) stores all elements of row 0 first, then row 1, etc. Column-major is used in Fortran/MATLAB.",
+        cat: "2D Arrays"
+      },
+      {
+        q: "What is the address formula for A[i][j] in row-major order if base address is B, each element takes W bytes, and the array has N columns?",
+        code: null,
+        opts: ["B + (j×N + i)×W", "B + (i×N + j)×W", "B + i×j×W", "B + (i+j)×W"],
+        ans: 1,
+        exp: "Row-major address = Base + (i × number_of_columns + j) × element_size. Row i skips i×N elements, then offset by j.",
+        cat: "2D Arrays"
+      },
+      {
+        q: "The time complexity of matrix multiplication of two n×n matrices using the naive algorithm is:",
+        code: null,
+        opts: ["O(n)", "O(n²)", "O(n³)", "O(n log n)"],
+        ans: 2,
+        exp: "Three nested loops (i, j, k) each running n times gives O(n³). Strassen's algorithm improves this to ~O(n^2.81).",
+        cat: "2D Arrays"
+      }
+    ],
+    // Level 4 — String operations
+    [
+      {
+        q: "In C, strings are terminated by:",
+        code: null,
+        opts: ["A newline '\\n'", "A null character '\\0'", "A space ' '", "A semicolon ';'"],
+        ans: 1,
+        exp: "C strings are null-terminated. The null character '\\0' (ASCII 0) marks the end. This is why char arr[5] can hold at most a 4-character string.",
+        cat: "Strings"
+      },
+      {
+        q: "What is the time complexity of the naive string pattern matching (brute force)?",
+        code: null,
+        opts: ["O(n)", "O(m)", "O(n×m)", "O(n+m)"],
+        ans: 2,
+        exp: "For each of the n positions in text, brute force compares up to m characters of pattern → O(n×m). KMP improves this to O(n+m).",
+        cat: "Strings"
+      },
+      {
+        q: "What does strlen(\"Hello\") return?",
+        code: null,
+        opts: ["6", "5", "4", "0"],
+        ans: 1,
+        exp: "strlen counts characters until (but not including) the null terminator. \"Hello\" has 5 characters: H-e-l-l-o.",
+        cat: "Strings"
+      }
+    ],
+    // Level 5 — Sparse Matrix
+    [
+      {
+        q: "A sparse matrix is one where:",
+        code: null,
+        opts: ["All elements are zero", "Most elements are zero", "Most elements are non-zero", "It has more rows than columns"],
+        ans: 1,
+        exp: "A sparse matrix has predominantly zero entries. Representing it normally wastes memory; special structures (triplet, compressed) save space.",
+        cat: "Sparse Matrix"
+      },
+      {
+        q: "In the triplet representation of a sparse matrix, each non-zero element is stored as:",
+        code: null,
+        opts: ["(value)", "(row, value)", "(row, col, value)", "(col, row, value, matrix_size)"],
+        ans: 2,
+        exp: "Each non-zero element needs three values: its row index, column index, and the actual value — hence 'triplet' representation.",
+        cat: "Sparse Matrix"
+      },
+      {
+        q: "For a 100×100 matrix with only 50 non-zero elements, triplet representation saves approximately what fraction of space compared to a full 2D array?",
+        code: null,
+        opts: ["50%", "95%", "5%", "10%"],
+        ans: 1,
+        exp: "Full array: 10,000 elements. Triplet: 3 values per non-zero = 150 values + header. Savings ≈ (10000-150)/10000 ≈ 98.5%. ~95% is the closest answer.",
+        cat: "Sparse Matrix"
+      }
+    ]
+  ],
+
+  w2: [ // Stack & Queue Realm
+    // Level 1 — Stack basics
+    [
+      {
+        q: "A stack follows which principle?",
+        code: null,
+        opts: ["FIFO — First In First Out", "LIFO — Last In First Out", "FILO — First In Last Out", "LILO — Last In Last Out"],
+        ans: 1,
+        exp: "A stack is LIFO: the last element pushed is the first one popped. Think of a pile of plates — you always take the top plate.",
+        cat: "Stack · Basics"
+      },
+      {
+        q: "What is the time complexity of push and pop operations in a stack?",
+        code: null,
+        opts: ["O(n)", "O(log n)", "O(1)", "O(n²)"],
+        ans: 2,
+        exp: "Both push and pop operate on the top of the stack. No traversal needed → O(1) for both operations.",
+        cat: "Stack · Operations"
+      },
+      {
+        q: "What happens when you try to pop from an empty stack?",
+        code: null,
+        opts: ["Returns -1", "Underflow error / exception", "Returns null", "Returns 0"],
+        ans: 1,
+        exp: "Popping from an empty stack causes a Stack Underflow condition — an error that must be handled in your implementation.",
+        cat: "Stack · Errors"
+      }
+    ],
+    // Level 2 — Stack applications
+    [
+      {
+        q: "Which application uses a stack for checking balanced parentheses?",
+        code: null,
+        opts: ["Huffman Coding", "Bracket matching / expression validation", "BFS traversal", "Dijkstra's algorithm"],
+        ans: 1,
+        exp: "Push opening brackets; for each closing bracket, check if the top of the stack has the matching opener. At end, stack should be empty.",
+        cat: "Stack · Applications"
+      },
+      {
+        q: "Evaluate the postfix expression: 5 3 2 * +",
+        code: null,
+        opts: ["25", "11", "10", "16"],
+        ans: 1,
+        exp: "Process: push 5, push 3, push 2. * → pop 2,3 → push 6. + → pop 6,5 → push 11. Result = 11.",
+        cat: "Stack · Postfix"
+      },
+      {
+        q: "Convert infix A + B * C to postfix. What is the result?",
+        code: null,
+        opts: ["ABC*+", "AB+C*", "A+BC*", "ABC+*"],
+        ans: 0,
+        exp: "* has higher precedence than +, so B*C is evaluated first. Postfix: A B C * + (read left to right, apply operator to last two operands).",
+        cat: "Stack · Postfix"
+      }
+    ],
+    // Level 3 — Queue basics
+    [
+      {
+        q: "A queue follows which principle?",
+        code: null,
+        opts: ["LIFO", "FIFO — First In First Out", "FILO", "Random access"],
+        ans: 1,
+        exp: "Queue is FIFO: the first element enqueued is the first one dequeued. Think of a real queue/line at a counter.",
+        cat: "Queue · Basics"
+      },
+      {
+        q: "In a queue implemented using an array, which pointer moves during dequeue?",
+        code: null,
+        opts: ["Rear", "Front", "Both front and rear", "Neither"],
+        ans: 1,
+        exp: "Elements are added at the rear and removed from the front. During dequeue, the front pointer advances (front++).",
+        cat: "Queue · Implementation"
+      },
+      {
+        q: "A circular queue of size 5 has front=2, rear=1. How many elements are in the queue?",
+        code: null,
+        opts: ["4", "3", "5 (full)", "2"],
+        ans: 0,
+        exp: "In a circular queue: count = (rear - front + size) % size = (1 - 2 + 5) % 5 = 4. Or track count separately.",
+        cat: "Queue · Circular"
+      }
+    ],
+    // Level 4 — Deque
+    [
+      {
+        q: "A deque (Double Ended Queue) allows insertion and deletion at:",
+        code: null,
+        opts: ["Only the front", "Only the rear", "Both front and rear", "Middle only"],
+        ans: 2,
+        exp: "Deque (pronounced 'deck') supports insert/delete at BOTH ends. This makes it more flexible — it can simulate both a stack and a queue.",
+        cat: "Deque"
+      },
+      {
+        q: "Which real-world scenario is best modeled by a priority queue?",
+        code: null,
+        opts: ["Undo history in a text editor", "OS CPU scheduling (process priorities)", "Browser history", "Call stack in recursion"],
+        ans: 1,
+        exp: "Priority queues assign each element a priority. OS schedulers use them to always run the highest-priority process next.",
+        cat: "Priority Queue"
+      },
+      {
+        q: "What data structure is used internally to implement an efficient priority queue?",
+        code: null,
+        opts: ["Sorted array", "Linked list", "Binary heap", "Hash table"],
+        ans: 2,
+        exp: "A binary heap gives O(log n) insert and O(log n) extract-min/max, making it ideal for priority queues.",
+        cat: "Priority Queue"
+      }
+    ],
+    // Level 5 — Applications
+    [
+      {
+        q: "Which traversal algorithm uses a queue?",
+        code: null,
+        opts: ["Inorder traversal", "DFS (Depth First Search)", "BFS (Breadth First Search)", "Postorder traversal"],
+        ans: 2,
+        exp: "BFS explores neighbors level by level. A queue ensures nodes are processed in the order they were discovered (FIFO).",
+        cat: "Queue · Applications"
+      },
+      {
+        q: "Recursion uses the system's _____ internally.",
+        code: null,
+        opts: ["Queue", "Stack", "Deque", "Linked list"],
+        ans: 1,
+        exp: "Each recursive call is pushed onto the call stack. When a function returns, its frame is popped. Deep recursion can cause a stack overflow.",
+        cat: "Stack · Recursion"
+      },
+      {
+        q: "What is the output of this stack operation sequence: push(1), push(2), push(3), pop(), push(4), pop(), pop()?",
+        code: `Stack: push(1) push(2) push(3)
+pop() → ?
+push(4)
+pop() → ?
+pop() → ?`,
+        opts: ["3, 4, 2", "1, 2, 3", "3, 2, 1", "4, 3, 2"],
+        ans: 0,
+        exp: "After push(1,2,3): stack=[1,2,3]. pop()→3. push(4): stack=[1,2,4]. pop()→4. pop()→2. Sequence: 3,4,2.",
+        cat: "Stack · Operations"
+      }
+    ]
+  ],
+
+  w3: [ // Linked List Labyrinth
+    [
+      {
+        q: "What is the time complexity of inserting a node at the beginning of a singly linked list?",
+        code: null,
+        opts: ["O(n)", "O(log n)", "O(1)", "O(n²)"],
+        ans: 2,
+        exp: "To insert at head: create new node, set new.next = head, update head = new. Just pointer updates — O(1). No traversal needed.",
+        cat: "Linked List · Basics"
+      },
+      {
+        q: "What does the 'next' pointer of the last node in a singly linked list contain?",
+        code: null,
+        opts: ["The address of the first node", "The value -1", "NULL", "The address of itself"],
+        ans: 2,
+        exp: "The last node's next pointer is NULL, marking the end of the list. In circular lists, it would point back to the head.",
+        cat: "Linked List · Basics"
+      },
+      {
+        q: "Which of the following is NOT an advantage of linked lists over arrays?",
+        code: null,
+        opts: ["Dynamic size", "Efficient insertion/deletion at any position", "Random access in O(1)", "No memory waste (no pre-allocation)"],
+        ans: 2,
+        exp: "Linked lists do NOT support O(1) random access. To reach the kth node you must traverse from the head → O(k). Arrays excel at this.",
+        cat: "Linked List · vs Arrays"
+      }
+    ],
+    [
+      {
+        q: "In a doubly linked list, each node has:",
+        code: null,
+        opts: ["One pointer (next)", "Two pointers (next, prev)", "Three pointers (next, prev, data)", "No pointers"],
+        ans: 1,
+        exp: "A doubly linked list node has both a 'next' pointer (to next node) and a 'prev' pointer (to previous node), allowing bidirectional traversal.",
+        cat: "Doubly Linked List"
+      },
+      {
+        q: "What is the advantage of a doubly linked list over a singly linked list?",
+        code: null,
+        opts: ["Uses less memory", "Can be traversed in both directions", "O(1) random access", "Faster searching"],
+        ans: 1,
+        exp: "The extra 'prev' pointer allows traversal in both forward and backward directions. This simplifies deletion (no need for a previous-pointer hack).",
+        cat: "Doubly Linked List"
+      },
+      {
+        q: "To delete a node p from a doubly linked list (not the head or tail), which pointers must be updated?",
+        code: null,
+        opts: ["Only p->next->prev", "Only p->prev->next", "Both p->prev->next and p->next->prev", "None — just free(p)"],
+        ans: 2,
+        exp: "You must: set p->prev->next = p->next AND set p->next->prev = p->prev. Both neighbors must bypass the deleted node.",
+        cat: "Doubly Linked List"
+      }
+    ],
+    [
+      {
+        q: "In a circular linked list, the last node's next pointer points to:",
+        code: null,
+        opts: ["NULL", "The last node itself", "The first (head) node", "The second node"],
+        ans: 2,
+        exp: "In a circular list there is no NULL terminator. The last node's next points back to the head, forming a circle.",
+        cat: "Circular Linked List"
+      },
+      {
+        q: "Josephus problem is efficiently solved using:",
+        code: null,
+        opts: ["Array", "Binary tree", "Circular linked list", "Stack"],
+        ans: 2,
+        exp: "The Josephus problem involves counting around a circle of people. A circular linked list naturally models this — traverse and delete every kth node.",
+        cat: "Circular Linked List"
+      },
+      {
+        q: "Floyd's cycle detection algorithm uses:",
+        code: null,
+        opts: ["One pointer", "Two pointers (slow and fast)", "Three pointers", "A hash set"],
+        ans: 1,
+        exp: "Floyd's (tortoise and hare): slow moves 1 step, fast moves 2 steps. If there's a cycle, they will meet. O(n) time, O(1) space.",
+        cat: "Linked List · Algorithms"
+      }
+    ],
+    [
+      {
+        q: "What is the time complexity of finding the middle element of a linked list using two pointers?",
+        code: null,
+        opts: ["O(n²)", "O(n log n)", "O(n)", "O(1)"],
+        ans: 2,
+        exp: "Two-pointer technique: slow moves 1 step, fast moves 2 steps. When fast reaches end, slow is at the middle. One pass → O(n).",
+        cat: "Linked List · Algorithms"
+      },
+      {
+        q: "To reverse a singly linked list iteratively, you need:",
+        code: null,
+        opts: ["O(n) extra space", "O(1) extra space (just pointers)", "Recursion", "A stack"],
+        ans: 1,
+        exp: "Three pointers (prev=NULL, curr=head, next): iterate through, reversing each next pointer. At end, head=prev. O(n) time, O(1) space.",
+        cat: "Linked List · Algorithms"
+      },
+      {
+        q: "A linked list implementation of stack has push() at the head. What is the time complexity?",
+        code: null,
+        opts: ["O(n)", "O(1)", "O(log n)", "O(n²)"],
+        ans: 1,
+        exp: "Inserting at the head of a linked list is O(1) — just create a node and update the head pointer. Perfect for stack implementation.",
+        cat: "Linked List · Applications"
+      }
+    ],
+    [
+      {
+        q: "Which sorting algorithm is most efficient for sorting a linked list?",
+        code: null,
+        opts: ["Bubble sort", "Merge sort", "Insertion sort", "Quick sort"],
+        ans: 1,
+        exp: "Merge sort is O(n log n) and works well for linked lists since merging two sorted lists is efficient with pointer manipulation. No random access needed.",
+        cat: "Linked List · Sorting"
+      },
+      {
+        q: "What is the space complexity of a linked list that stores n elements?",
+        code: null,
+        opts: ["O(1)", "O(n)", "O(log n)", "O(n²)"],
+        ans: 1,
+        exp: "Each of the n nodes uses O(1) space (data + pointer(s)). Total space = O(n). Note: each node uses MORE memory than an array element due to pointers.",
+        cat: "Linked List · Complexity"
+      },
+      {
+        q: "In memory, elements of a linked list are stored:",
+        code: null,
+        opts: ["Contiguously (side by side)", "At random locations connected by pointers", "In a stack frame", "In sorted order"],
+        ans: 1,
+        exp: "Unlike arrays, linked list nodes can be anywhere in memory. Pointers connect them logically. This enables dynamic allocation but reduces cache efficiency.",
+        cat: "Linked List · Memory"
+      }
+    ]
+  ],
+
+  w4: [ // Tree Canopy
+    [
+      {
+        q: "In a binary tree, each node has at most _____ children.",
+        code: null,
+        opts: ["1", "2", "3", "Unlimited"],
+        ans: 1,
+        exp: "Binary = 2. Each node has a left child and/or a right child. A node with 0 children is a leaf.",
+        cat: "Binary Tree · Basics"
+      },
+      {
+        q: "The height of a tree is defined as:",
+        code: null,
+        opts: ["Number of nodes", "Number of edges on the longest path from root to a leaf", "Number of leaves", "Number of levels"],
+        ans: 1,
+        exp: "Height = number of edges on the longest root-to-leaf path. A single-node tree has height 0. An empty tree has height -1.",
+        cat: "Binary Tree · Terminology"
+      },
+      {
+        q: "What is the maximum number of nodes in a binary tree of height h?",
+        code: null,
+        opts: ["2h", "2^(h+1) - 1", "h²", "2h + 1"],
+        ans: 1,
+        exp: "A perfect binary tree of height h has 2^0 + 2^1 + ... + 2^h = 2^(h+1) - 1 nodes. This is achieved when all levels are completely filled.",
+        cat: "Binary Tree · Properties"
+      }
+    ],
+    [
+      {
+        q: "In Inorder traversal, the order of visiting nodes is:",
+        code: null,
+        opts: ["Root → Left → Right", "Left → Root → Right", "Left → Right → Root", "Right → Root → Left"],
+        ans: 1,
+        exp: "Inorder: Left subtree → Root → Right subtree. For a BST, inorder traversal gives elements in sorted (ascending) order.",
+        cat: "Tree Traversal"
+      },
+      {
+        q: "What traversal visits the root first, then recursively visits left and right subtrees?",
+        code: null,
+        opts: ["Inorder", "Postorder", "Preorder", "Level order"],
+        ans: 2,
+        exp: "Preorder: Root → Left → Right. Used to create a copy of the tree, or to get the prefix expression of an expression tree.",
+        cat: "Tree Traversal"
+      },
+      {
+        q: "Level order traversal of a binary tree uses which data structure?",
+        code: null,
+        opts: ["Stack", "Priority Queue", "Queue", "Array"],
+        ans: 2,
+        exp: "Level order (BFS): enqueue root, then repeatedly dequeue a node, process it, and enqueue its children. Queue ensures left-to-right, top-to-bottom order.",
+        cat: "Tree Traversal"
+      }
+    ],
+    [
+      {
+        q: "In a Binary Search Tree (BST), for any node n:",
+        code: null,
+        opts: ["All left subtree values > n, all right subtree values < n", "All left subtree values < n, all right subtree values > n", "Left = right values", "Values are stored randomly"],
+        ans: 1,
+        exp: "BST property: left subtree contains only values LESS than the node; right subtree contains only values GREATER. This enables O(log n) average search.",
+        cat: "BST"
+      },
+      {
+        q: "What is the worst-case time complexity for search in a BST?",
+        code: null,
+        opts: ["O(1)", "O(log n)", "O(n)", "O(n log n)"],
+        ans: 2,
+        exp: "A skewed BST (degenerate tree) behaves like a linked list. Searching requires traversing all n nodes → O(n). Balanced BSTs (AVL, Red-Black) avoid this.",
+        cat: "BST"
+      },
+      {
+        q: "Inorder traversal of a BST gives elements in:",
+        code: null,
+        opts: ["Random order", "Descending order", "Ascending sorted order", "Level order"],
+        ans: 2,
+        exp: "Inorder (Left-Root-Right) on a BST always visits nodes in ascending order. This property is used to sort elements using a BST.",
+        cat: "BST"
+      }
+    ],
+    [
+      {
+        q: "An AVL tree is a BST that maintains:",
+        code: null,
+        opts: ["All nodes have exactly 2 children", "Balance factor of every node is -1, 0, or 1", "All leaves at the same level", "No duplicate values"],
+        ans: 1,
+        exp: "AVL trees maintain the balance factor (height of left subtree - height of right subtree) as -1, 0, or +1 for every node, ensuring O(log n) operations.",
+        cat: "AVL Tree"
+      },
+      {
+        q: "What rotation is performed when a node is inserted in the left subtree of the left child (LL case) in AVL?",
+        code: null,
+        opts: ["Left rotation", "Right rotation", "Left-Right rotation", "Right-Left rotation"],
+        ans: 1,
+        exp: "LL case: the tree is left-heavy at the left child. A single RIGHT rotation on the unbalanced node restores balance.",
+        cat: "AVL Tree"
+      },
+      {
+        q: "An expression tree for (A + B) * C has which node at the root?",
+        code: null,
+        opts: ["A", "B", "+", "*"],
+        ans: 3,
+        exp: "Expression trees place operators at internal nodes and operands at leaves. The root holds the LAST operation evaluated — multiplication (lower precedence after parentheses resolve).",
+        cat: "Expression Tree"
+      }
+    ],
+    [
+      {
+        q: "A complete binary tree has all levels filled except possibly the last, which is filled from:",
+        code: null,
+        opts: ["Right to left", "Left to right", "Center outward", "Any order"],
+        ans: 1,
+        exp: "Complete binary tree: all levels fully filled except the last, which is filled left to right. Heaps are implemented as complete binary trees.",
+        cat: "Tree Types"
+      },
+      {
+        q: "What is the parent index of the node at index i in a binary heap (1-indexed)?",
+        code: null,
+        opts: ["i/2", "i-1", "2i", "i+1"],
+        ans: 0,
+        exp: "In 1-indexed heap: parent = ⌊i/2⌋, left child = 2i, right child = 2i+1. In 0-indexed: parent = ⌊(i-1)/2⌋.",
+        cat: "Heap"
+      },
+      {
+        q: "In a max-heap, which element is always at the root?",
+        code: null,
+        opts: ["The minimum element", "The median element", "The maximum element", "A random element"],
+        ans: 2,
+        exp: "Max-heap property: every parent ≥ its children. Therefore, the largest element is always at the root (index 1 in 1-indexed).",
+        cat: "Heap"
+      }
+    ]
+  ],
+
+  w5: [ // Graph Summit
+    [
+      {
+        q: "A graph G = (V, E) consists of:",
+        code: null,
+        opts: ["Vertices only", "Edges only", "A set of vertices V and a set of edges E", "A root and branches"],
+        ans: 2,
+        exp: "A graph is formally defined as G = (V, E) where V is the set of vertices (nodes) and E is the set of edges (connections between vertices).",
+        cat: "Graph · Basics"
+      },
+      {
+        q: "An undirected graph with n vertices can have at most how many edges?",
+        code: null,
+        opts: ["n", "n²", "n(n-1)/2", "2^n"],
+        ans: 2,
+        exp: "In an undirected graph, each pair of vertices can have at most one edge. Choosing 2 from n vertices = C(n,2) = n(n-1)/2.",
+        cat: "Graph · Basics"
+      },
+      {
+        q: "In an adjacency matrix representation of a graph with n vertices, the space complexity is:",
+        code: null,
+        opts: ["O(n)", "O(n + E)", "O(n²)", "O(E log n)"],
+        ans: 2,
+        exp: "Adjacency matrix is an n×n array. Every possible edge (n²) needs a cell, regardless of how many edges exist. Efficient only for dense graphs.",
+        cat: "Graph · Representation"
+      }
+    ],
+    [
+      {
+        q: "Breadth First Search (BFS) uses which data structure?",
+        code: null,
+        opts: ["Stack", "Queue", "Priority Queue", "Linked List"],
+        ans: 1,
+        exp: "BFS explores all neighbors at the current depth before going deeper. A queue (FIFO) ensures level-by-level exploration.",
+        cat: "BFS"
+      },
+      {
+        q: "The time complexity of BFS on a graph represented using adjacency list is:",
+        code: null,
+        opts: ["O(V²)", "O(V + E)", "O(V × E)", "O(log V)"],
+        ans: 1,
+        exp: "BFS visits each vertex once (O(V)) and explores each edge once (O(E)). With adjacency list, total = O(V + E).",
+        cat: "BFS"
+      },
+      {
+        q: "BFS can be used to find the _____ path between two nodes in an unweighted graph.",
+        code: null,
+        opts: ["Longest", "Shortest", "Heaviest", "Random"],
+        ans: 1,
+        exp: "Since BFS explores level by level, the first time it reaches a destination node, it has found the shortest path (fewest edges) in an unweighted graph.",
+        cat: "BFS · Applications"
+      }
+    ],
+    [
+      {
+        q: "Depth First Search (DFS) uses which data structure (explicit or implicit)?",
+        code: null,
+        opts: ["Queue", "Stack (call stack for recursion)", "Heap", "Hash table"],
+        ans: 1,
+        exp: "DFS can be implemented explicitly with a stack, or implicitly through recursion (which uses the call stack). It explores as deep as possible before backtracking.",
+        cat: "DFS"
+      },
+      {
+        q: "Which algorithm is used to detect cycles in a directed graph?",
+        code: null,
+        opts: ["Prim's algorithm", "DFS with color marking (white/gray/black)", "BFS", "Dijkstra's"],
+        ans: 1,
+        exp: "During DFS, if we reach a GRAY (currently being processed) vertex, there's a back edge → cycle. White=unvisited, Gray=in-progress, Black=done.",
+        cat: "DFS · Applications"
+      },
+      {
+        q: "Topological sort is applicable only to:",
+        code: null,
+        opts: ["Undirected graphs", "Cyclic directed graphs", "Directed Acyclic Graphs (DAG)", "Weighted graphs"],
+        ans: 2,
+        exp: "Topological sort gives a linear ordering of vertices such that every directed edge goes from earlier to later. This is only possible in a DAG (no cycles).",
+        cat: "Topological Sort"
+      }
+    ],
+    [
+      {
+        q: "Dijkstra's algorithm finds:",
+        code: null,
+        opts: ["Maximum spanning tree", "Shortest path from a source to all vertices", "All cycles", "Topological order"],
+        ans: 1,
+        exp: "Dijkstra's finds the shortest (minimum weight) path from a single source to all other vertices. It requires non-negative edge weights.",
+        cat: "Shortest Path"
+      },
+      {
+        q: "Kruskal's algorithm builds a minimum spanning tree by:",
+        code: null,
+        opts: ["Adding the cheapest edge incident to the current tree", "Sorting all edges and adding them if they don't form a cycle", "BFS from the minimum vertex", "DFS with weight tracking"],
+        ans: 1,
+        exp: "Kruskal's: Sort all edges by weight. Add the next cheapest edge to the MST if it doesn't create a cycle. Use Union-Find to detect cycles efficiently.",
+        cat: "MST · Kruskal"
+      },
+      {
+        q: "What data structure does Prim's algorithm use for efficient implementation?",
+        code: null,
+        opts: ["Stack", "Queue", "Min-heap (priority queue)", "Adjacency matrix"],
+        ans: 2,
+        exp: "Prim's repeatedly picks the minimum weight edge connecting the MST to a non-MST vertex. A min-heap extracts this minimum efficiently in O(log V).",
+        cat: "MST · Prim"
+      }
+    ],
+    [
+      {
+        q: "A graph is said to be connected if:",
+        code: null,
+        opts: ["It has no cycles", "There is a path between every pair of vertices", "All vertices have equal degree", "It has n-1 edges"],
+        ans: 1,
+        exp: "A connected graph has a path between any two vertices. A disconnected graph has isolated vertices or components with no edges between them.",
+        cat: "Graph Properties"
+      },
+      {
+        q: "Warshall's algorithm finds:",
+        code: null,
+        opts: ["Shortest paths between all pairs of vertices", "Transitive closure of a graph", "Minimum spanning tree", "Topological ordering"],
+        ans: 1,
+        exp: "Warshall's algorithm computes the transitive closure: matrix entry A[i][j] = 1 if there is ANY path from i to j (regardless of length).",
+        cat: "Floyd-Warshall"
+      },
+      {
+        q: "The number of edges in a tree with n vertices is:",
+        code: null,
+        opts: ["n", "n-1", "n+1", "n/2"],
+        ans: 1,
+        exp: "A tree is a connected, acyclic graph. It always has exactly n-1 edges. Adding one edge creates a cycle; removing one disconnects it.",
+        cat: "Graph · Trees"
+      }
+    ]
+  ],
+
+  w6: [ // Search & Sort Dojo
+    [
+      {
+        q: "What is the best-case time complexity of bubble sort?",
+        code: null,
+        opts: ["O(n²)", "O(n log n)", "O(n)", "O(1)"],
+        ans: 2,
+        exp: "With optimization (stop if no swap in a pass), bubble sort on an already-sorted array does 1 pass with 0 swaps → O(n). Worst and average are O(n²).",
+        cat: "Bubble Sort"
+      },
+      {
+        q: "Which sorting algorithm is stable?",
+        code: null,
+        opts: ["Heap sort", "Quick sort", "Merge sort", "Selection sort"],
+        ans: 2,
+        exp: "Merge sort is stable — equal elements maintain their original relative order. Heap sort and quick sort are NOT stable in their standard forms.",
+        cat: "Sorting · Stability"
+      },
+      {
+        q: "Insertion sort is most efficient when:",
+        code: null,
+        opts: ["The array is random", "The array is sorted in reverse", "The array is nearly sorted (few inversions)", "The array is very large"],
+        ans: 2,
+        exp: "Insertion sort's inner loop runs very few iterations when the array is nearly sorted. It's O(n) for already-sorted input and great for small/nearly-sorted arrays.",
+        cat: "Insertion Sort"
+      }
+    ],
+    [
+      {
+        q: "What is the average time complexity of Quick Sort?",
+        code: null,
+        opts: ["O(n²)", "O(n log n)", "O(n)", "O(log n)"],
+        ans: 1,
+        exp: "With a good pivot (splitting roughly in half), quick sort has O(n log n) average case. Worst case is O(n²) when pivot is always the min/max.",
+        cat: "Quick Sort"
+      },
+      {
+        q: "The worst case for Quick Sort occurs when:",
+        code: null,
+        opts: ["The array is randomly shuffled", "The pivot is always the median", "The array is already sorted (and pivot is first/last)", "All elements are equal"],
+        ans: 2,
+        exp: "When the pivot is the smallest or largest element (e.g., already-sorted array with first/last pivot), partitioning creates one subarray of size n-1 → O(n²).",
+        cat: "Quick Sort"
+      },
+      {
+        q: "Merge sort's space complexity is:",
+        code: null,
+        opts: ["O(1)", "O(log n)", "O(n)", "O(n log n)"],
+        ans: 2,
+        exp: "Merge sort requires O(n) extra space for the temporary array used during the merge step. This is its main disadvantage vs. quicksort.",
+        cat: "Merge Sort"
+      }
+    ],
+    [
+      {
+        q: "Heap sort builds a max-heap first, then repeatedly:",
+        code: null,
+        opts: ["Pops the root and re-heapifies", "Adds elements to the heap", "Sorts the heap array directly", "Finds the minimum"],
+        ans: 0,
+        exp: "Heap sort: 1) Build max-heap O(n). 2) Swap root (max) with last element, reduce heap size, heapify root. Repeat n-1 times. Total: O(n log n).",
+        cat: "Heap Sort"
+      },
+      {
+        q: "Selection sort's time complexity is always:",
+        code: null,
+        opts: ["O(n)", "O(n log n)", "O(n²)", "O(log n)"],
+        ans: 2,
+        exp: "Selection sort always scans for the minimum in the remaining unsorted portion. Even if sorted, it still does n(n-1)/2 comparisons → O(n²) always.",
+        cat: "Selection Sort"
+      },
+      {
+        q: "Which sorting algorithm is most suitable for sorting a large external file (data doesn't fit in RAM)?",
+        code: null,
+        opts: ["Quick sort", "Bubble sort", "Merge sort (External sort variant)", "Insertion sort"],
+        ans: 2,
+        exp: "External merge sort reads blocks of data from disk, sorts them in memory, and merges sorted runs. Its sequential access pattern is ideal for disk I/O.",
+        cat: "External Sorting"
+      }
+    ],
+    [
+      {
+        q: "Which algorithm has the best worst-case time complexity for comparison-based sorting?",
+        code: null,
+        opts: ["Quick sort O(n²)", "Merge sort O(n log n)", "Bubble sort O(n²)", "Insertion sort O(n²)"],
+        ans: 1,
+        exp: "The theoretical lower bound for comparison-based sorting is Ω(n log n). Merge sort and heap sort achieve this in the WORST case, unlike quicksort.",
+        cat: "Sorting · Complexity"
+      },
+      {
+        q: "Counting sort is NOT a comparison-based sort. Its time complexity is:",
+        code: null,
+        opts: ["O(n²)", "O(n log n)", "O(n + k) where k is the range of values", "O(k)"],
+        ans: 2,
+        exp: "Counting sort counts occurrences of each value (O(n + k)), then reconstructs the sorted array. Extremely fast when k is small, but wastes space if k is large.",
+        cat: "Counting Sort"
+      },
+      {
+        q: "The lower bound for comparison-based sorting algorithms is:",
+        code: null,
+        opts: ["O(n)", "Ω(n log n)", "O(n²)", "Ω(n²)"],
+        ans: 1,
+        exp: "Any comparison-based sorting algorithm requires at least Ω(n log n) comparisons in the worst case. This is a mathematical lower bound proven by decision tree analysis.",
+        cat: "Sorting · Theory"
+      }
+    ],
+    [
+      {
+        q: "Shell sort is an extension of which sorting algorithm?",
+        code: null,
+        opts: ["Bubble sort", "Merge sort", "Insertion sort", "Selection sort"],
+        ans: 2,
+        exp: "Shell sort improves insertion sort by first sorting elements far apart (using a 'gap'), reducing the number of swaps needed when the gap shrinks to 1.",
+        cat: "Shell Sort"
+      },
+      {
+        q: "Radix sort sorts numbers by processing:",
+        code: null,
+        opts: ["All digits simultaneously", "From most significant to least significant digit (MSD) or vice versa", "Only the first digit", "By comparing full numbers"],
+        ans: 1,
+        exp: "Radix sort processes digit by digit — LSD (Least Significant Digit first, using counting sort as stable subroutine) or MSD. Time: O(d × (n + b)) where d=digits, b=base.",
+        cat: "Radix Sort"
+      },
+      {
+        q: "Which sorting algorithm has the best space efficiency (in-place, O(1) extra space)?",
+        code: null,
+        opts: ["Merge sort", "Counting sort", "Heap sort", "Radix sort"],
+        ans: 2,
+        exp: "Heap sort sorts in-place using O(1) extra space (excluding the call stack). Merge sort needs O(n), counting sort needs O(k), radix sort needs O(n+k).",
+        cat: "Sorting · Space"
+      }
+    ]
+  ],
+
+  w7: [ // Hashing Forge
+    [
+      {
+        q: "The purpose of a hash function is to:",
+        code: null,
+        opts: ["Sort data", "Encrypt data", "Map keys to array indices", "Compress data"],
+        ans: 2,
+        exp: "A hash function maps a key (string, number, object) to an integer index in a fixed-size array (hash table). Goal: fast O(1) average access.",
+        cat: "Hashing · Basics"
+      },
+      {
+        q: "A collision in hashing occurs when:",
+        code: null,
+        opts: ["The hash table is empty", "Two different keys map to the same hash value (index)", "The key is not found", "The hash function runs slowly"],
+        ans: 1,
+        exp: "Collision: two different keys h(k1) = h(k2). Inevitable for large key spaces (birthday paradox). Collision resolution is essential.",
+        cat: "Hashing · Collisions"
+      },
+      {
+        q: "The division method hash function h(k) = k mod m works best when m is:",
+        code: null,
+        opts: ["A power of 2", "An even number", "A prime number not close to a power of 2", "As large as possible"],
+        ans: 2,
+        exp: "A prime m that's not close to 2^p or 10^p ensures better distribution. Powers of 2 only look at the lower bits of k, leading to poor distribution.",
+        cat: "Hash Functions"
+      }
+    ],
+    [
+      {
+        q: "In open addressing (linear probing), when a collision occurs, the next slot checked is:",
+        code: null,
+        opts: ["A random slot", "The next sequential slot", "A slot in a separate chain", "The first empty slot from position 0"],
+        ans: 1,
+        exp: "Linear probing: h(k, i) = (h'(k) + i) mod m. On collision at index j, try j+1, j+2, ... (wrapping around). Simple but causes primary clustering.",
+        cat: "Open Addressing"
+      },
+      {
+        q: "In chaining, each slot of the hash table contains:",
+        code: null,
+        opts: ["A single value", "A linked list of all keys that hash to that slot", "A binary search tree", "Another hash table"],
+        ans: 1,
+        exp: "Chaining (separate chaining): each hash table slot holds a linked list. All keys with the same hash are chained together. Easy to implement, handles high load factors.",
+        cat: "Chaining"
+      },
+      {
+        q: "The load factor α of a hash table with m slots and n keys is:",
+        code: null,
+        opts: ["m/n", "n/m", "n×m", "log(n/m)"],
+        ans: 1,
+        exp: "Load factor α = n/m (keys/slots). For good performance, α should be kept ≤ 0.7 for open addressing, or any value for chaining (performance degrades linearly).",
+        cat: "Load Factor"
+      }
+    ],
+    [
+      {
+        q: "Double hashing uses a secondary hash function to:",
+        code: null,
+        opts: ["Verify the key", "Determine the probe step size to avoid clustering", "Sort keys", "Expand the table"],
+        ans: 1,
+        exp: "Double hashing: h(k,i) = (h₁(k) + i×h₂(k)) mod m. The step size h₂(k) varies per key, reducing clustering compared to linear/quadratic probing.",
+        cat: "Double Hashing"
+      },
+      {
+        q: "Which collision resolution technique avoids primary clustering?",
+        code: null,
+        opts: ["Linear probing", "Quadratic probing and double hashing", "Chaining", "None of these"],
+        ans: 1,
+        exp: "Quadratic probing (h + i²) and double hashing avoid primary clustering (long consecutive filled runs). Quadratic still has secondary clustering.",
+        cat: "Collision Resolution"
+      },
+      {
+        q: "The average time complexity of search in a hash table with chaining (load factor α) is:",
+        code: null,
+        opts: ["O(n)", "O(log n)", "O(1 + α)", "O(α²)"],
+        ans: 2,
+        exp: "With chaining, successful search: O(1 + α/2). Unsuccessful: O(1 + α). For constant α (e.g., ≤ 0.7), this is O(1) average.",
+        cat: "Hashing · Complexity"
+      }
+    ],
+    [
+      {
+        q: "A perfect hash function maps each key to:",
+        code: null,
+        opts: ["The same index", "A unique index with no collisions", "An index based on key length", "A random index"],
+        ans: 1,
+        exp: "A perfect hash function is a 1-to-1 mapping with zero collisions. Only possible when the set of keys is known in advance (static). e.g., compiler keyword tables.",
+        cat: "Perfect Hashing"
+      },
+      {
+        q: "When a hash table needs to be resized (rehashing), what happens to existing elements?",
+        code: null,
+        opts: ["They are deleted", "They are copied as-is to new positions", "They are re-hashed and inserted into the new table", "The old table is kept"],
+        ans: 2,
+        exp: "Rehashing: create a new (typically 2×) larger table, then recompute the hash for EVERY existing key and insert into the new table. O(n) operation.",
+        cat: "Rehashing"
+      },
+      {
+        q: "Which application is a classic use case for hashing?",
+        code: null,
+        opts: ["Sorting a large array", "Symbol tables in compilers", "Shortest path finding", "Tree balancing"],
+        ans: 1,
+        exp: "Compiler symbol tables store variable names, functions, keywords. Hash tables give O(1) average lookup — crucial for fast compilation.",
+        cat: "Hashing · Applications"
+      }
+    ],
+    [
+      {
+        q: "SHA-256 is a:",
+        code: null,
+        opts: ["Sorting algorithm", "Cryptographic hash function", "Graph algorithm", "Compression algorithm"],
+        ans: 1,
+        exp: "SHA-256 is a cryptographic hash function that produces a fixed 256-bit hash. Used in digital signatures, blockchains, and password storage. NOT for hash tables.",
+        cat: "Hashing · Crypto"
+      },
+      {
+        q: "In a hash table with open addressing, once a slot is deleted, it is marked as:",
+        code: null,
+        opts: ["Empty (same as never-filled)", "'Deleted' (tombstone) to not break probe chains", "Filled with -1", "The previous value is restored"],
+        ans: 1,
+        exp: "Deletion in open addressing requires a 'tombstone' marker. Simply emptying the slot would break probe chains and cause subsequent searches to fail early.",
+        cat: "Hashing · Deletion"
+      },
+      {
+        q: "Which property MUST a good hash function have?",
+        code: null,
+        opts: ["Must be reversible", "Must be slow to compute", "Must distribute keys uniformly", "Must change with each call"],
+        ans: 2,
+        exp: "A good hash function must be: deterministic, fast to compute, and distribute keys UNIFORMLY across all slots to minimize collisions.",
+        cat: "Hash Functions"
+      }
+    ]
+  ],
+
+  w8: [ // Algorithm Citadel
+    [
+      {
+        q: "What is the time complexity O(n log n) category called?",
+        code: null,
+        opts: ["Constant", "Linearithmic", "Polynomial", "Exponential"],
+        ans: 1,
+        exp: "O(n log n) is called linearithmic complexity. Merge sort, heap sort, and many divide-and-conquer algorithms run in this time. Faster than O(n²), slower than O(n).",
+        cat: "Complexity"
+      },
+      {
+        q: "The recurrence T(n) = 2T(n/2) + n solves to:",
+        code: null,
+        opts: ["O(n)", "O(n log n)", "O(n²)", "O(log n)"],
+        ans: 1,
+        exp: "By Master Theorem (Case 2): a=2, b=2, f(n)=n=n^(log₂2)=n^1. Since f(n)=Θ(n^log_b(a)), T(n)=Θ(n log n). This is the recurrence for merge sort.",
+        cat: "Recurrence · Master Theorem"
+      },
+      {
+        q: "NP-complete problems are:",
+        code: null,
+        opts: ["Solvable in polynomial time", "Not solvable at all", "Verifiable in polynomial time but no known polynomial algorithm", "Solvable in O(n log n)"],
+        ans: 2,
+        exp: "NP-complete: in NP (solutions verifiable in poly time) AND NP-hard. No known poly-time algorithm exists. P vs NP is the biggest open problem in CS.",
+        cat: "Complexity Classes"
+      }
+    ],
+    [
+      {
+        q: "Dynamic programming is based on which principle?",
+        code: null,
+        opts: ["Divide and conquer without overlap", "Optimal substructure and overlapping subproblems", "Greedy choice property", "Backtracking"],
+        ans: 1,
+        exp: "DP requires: 1) Optimal substructure (optimal solution contains optimal sub-solutions) and 2) Overlapping subproblems (same subproblems solved repeatedly → memoize).",
+        cat: "Dynamic Programming"
+      },
+      {
+        q: "The 0/1 Knapsack problem with n items and capacity W has time complexity:",
+        code: null,
+        opts: ["O(n log n)", "O(2^n)", "O(nW)", "O(W log n)"],
+        ans: 2,
+        exp: "DP solution builds a 2D table of size n×W. Each cell is O(1). Total: O(nW). This is pseudo-polynomial (depends on the VALUE of W, not its bit-length).",
+        cat: "DP · Knapsack"
+      },
+      {
+        q: "Fibonacci using DP (memoization) reduces time complexity from exponential O(2^n) to:",
+        code: null,
+        opts: ["O(n²)", "O(n log n)", "O(n)", "O(log n)"],
+        ans: 2,
+        exp: "Memoization stores computed Fibonacci values. Each of the n values is computed exactly once → O(n) time, O(n) space. Bottom-up DP also achieves O(1) space.",
+        cat: "DP · Fibonacci"
+      }
+    ],
+    [
+      {
+        q: "Greedy algorithms work by:",
+        code: null,
+        opts: ["Exploring all possible solutions", "Making the locally optimal choice at each step", "Dividing the problem in half each time", "Storing solutions to subproblems"],
+        ans: 1,
+        exp: "Greedy: at each step, make the choice that looks best RIGHT NOW. Works for problems with the greedy choice property. Faster than DP but not always correct.",
+        cat: "Greedy Algorithms"
+      },
+      {
+        q: "Activity Selection Problem is solved optimally using:",
+        code: null,
+        opts: ["Dynamic Programming", "Backtracking", "Greedy (sort by finish time)", "BFS"],
+        ans: 2,
+        exp: "Sort activities by finish time. Always pick the next activity that starts after the current one ends. This greedy choice is provably optimal.",
+        cat: "Greedy · Activity Selection"
+      },
+      {
+        q: "Huffman coding produces:",
+        code: null,
+        opts: ["Fixed-length codes for all characters", "Optimal prefix-free variable-length codes (more frequent = shorter code)", "Random codes", "Codes based on alphabetical order"],
+        ans: 1,
+        exp: "Huffman assigns shorter bit patterns to more frequent characters. It's a greedy algorithm (always merge the two lowest-frequency nodes) producing optimal lossless codes.",
+        cat: "Greedy · Huffman"
+      }
+    ],
+    [
+      {
+        q: "Backtracking is used when:",
+        code: null,
+        opts: ["A greedy choice always works", "We need to explore all possibilities and prune invalid ones", "The problem has no substructure", "DP gives wrong results"],
+        ans: 1,
+        exp: "Backtracking: build a solution incrementally, abandon ('backtrack') when a constraint is violated. Used for N-Queens, Sudoku, graph coloring. Exhaustive but pruned.",
+        cat: "Backtracking"
+      },
+      {
+        q: "N-Queens problem asks:",
+        code: null,
+        opts: ["Find the minimum number of queens to cover all cells", "Place N queens on N×N board so no two attack each other", "Sort N queens by their row number", "Find the queen in an N×N maze"],
+        ans: 1,
+        exp: "N-Queens: place N queens on an N×N chessboard such that no two queens share the same row, column, or diagonal. Classic backtracking problem.",
+        cat: "Backtracking · N-Queens"
+      },
+      {
+        q: "The time complexity of the divide and conquer approach for finding the maximum element in an array is:",
+        code: null,
+        opts: ["O(log n)", "O(n)", "O(n log n)", "O(1)"],
+        ans: 1,
+        exp: "Divide: split array in half. Conquer: find max of each half. Combine: return larger. Recurrence T(n) = 2T(n/2) + O(1) solves to O(n) — same as linear scan.",
+        cat: "Divide and Conquer"
+      }
+    ],
+    [
+      {
+        q: "Amortized analysis is used to:",
+        code: null,
+        opts: ["Find the best case of an algorithm", "Analyze average cost per operation over a sequence of operations", "Prove an algorithm is correct", "Calculate space complexity"],
+        ans: 1,
+        exp: "Amortized analysis averages cost over a sequence. e.g., dynamic array doubling: most appends are O(1), occasional O(n) resize. Amortized cost = O(1) per append.",
+        cat: "Amortized Analysis"
+      },
+      {
+        q: "The Master Theorem applies to recurrences of the form:",
+        code: null,
+        opts: ["T(n) = T(n-1) + O(1)", "T(n) = aT(n/b) + f(n)", "T(n) = T(n-k) + f(n)", "T(n) = T(n/2) + T(n/3) + n"],
+        ans: 1,
+        exp: "Master Theorem handles divide-and-conquer recurrences: T(n) = aT(n/b) + f(n), where a ≥ 1 subproblems of size n/b each with overhead f(n).",
+        cat: "Master Theorem"
+      },
+      {
+        q: "P ⊆ NP means:",
+        code: null,
+        opts: ["Every problem in P is also in NP", "Every problem in NP is also in P", "P and NP are the same class", "P is harder than NP"],
+        ans: 0,
+        exp: "If a problem can be SOLVED in polynomial time (P), it can certainly be VERIFIED in polynomial time (NP). Therefore P ⊆ NP. Whether P = NP is unsolved.",
+        cat: "Complexity Theory"
+      }
+    ]
+  ]
+};
+
+// ═══════════════ LEVEL CONFIG ═══════════
+const LEVEL_NAMES = {
+  w1: ['Array Basics', 'Searching Mastery', '2D Array Maze', 'String Quest', 'Sparse Matrix'],
+  w2: ['Stack Basics', 'Stack Superpowers', 'Queue Kingdom', 'Deque Dojo', 'DS Applications'],
+  w3: ['Linked List 101', 'Doubly Linked', 'Circular Realm', 'Pointer Magic', 'List Mastery'],
+  w4: ['Tree Basics', 'Tree Traversal', 'BST Battle', 'AVL & Balance', 'Heap Heaven'],
+  w5: ['Graph Basics', 'BFS Blitz', 'DFS Dungeon', 'Shortest Paths', 'Graph Theory'],
+  w6: ['O(n²) Sorts', 'Divide & Sort', 'Heap Sort', 'Sort Analysis', 'Special Sorts'],
+  w7: ['Hash Basics', 'Collision 101', 'Double Hash', 'Advanced Hash', 'Hash Mastery'],
+  w8: ['Complexity', 'Dynamic Prog.', 'Greedy Gold', 'Backtracking', 'Algorithm Boss']
+};
+
+const DIFFICULTIES = [
+  ['easy','easy','medium'],
+  ['easy','medium','medium'],
+  ['medium','medium','hard'],
+  ['medium','hard','hard'],
+  ['hard','hard','hard']
+];
+
+// ═══════════════ GAME STATE ═══════════
+let state = {
+  player: '',
+  xp: 0,
+  level: 1,
+  hearts: 3,
+  streak: 0,
+  completed: {}, // { 'w1-0': { stars: 3, score: 90 } }
+  currentWorld: null,
+  currentLevel: null,
+  currentQ: 0,
+  questions: [],
+  score: 0,
+  correct: 0,
+  timer: null,
+  timeLeft: 30,
+  answered: false,
+  leaderboard: []
+};
+
+
+// ── Difficulty → Timer seconds ──
+const DIFF_TIMES = { easy: 20, medium: 35, hard: 55 };
+
+const Q_DIFF = {
+  w1: [
+    ['easy','easy','easy'],
+    ['easy','easy','medium'],
+    ['medium','medium','medium'],
+    ['medium','medium','hard'],
+    ['hard','hard','hard']
+  ],
+  w2: [
+    ['easy','easy','easy'],
+    ['easy','medium','medium'],
+    ['easy','medium','medium'],
+    ['medium','medium','hard'],
+    ['medium','hard','hard']
+  ],
+  w3: [
+    ['easy','easy','medium'],
+    ['medium','medium','medium'],
+    ['medium','medium','hard'],
+    ['medium','hard','hard'],
+    ['hard','hard','hard']
+  ],
+  w4: [
+    ['easy','easy','medium'],
+    ['easy','medium','medium'],
+    ['medium','medium','hard'],
+    ['medium','hard','hard'],
+    ['hard','hard','hard']
+  ],
+  w5: [
+    ['easy','easy','medium'],
+    ['medium','medium','medium'],
+    ['medium','hard','hard'],
+    ['hard','hard','hard'],
+    ['hard','hard','hard']
+  ],
+  w6: [
+    ['easy','medium','medium'],
+    ['medium','medium','hard'],
+    ['medium','hard','hard'],
+    ['hard','hard','hard'],
+    ['hard','hard','hard']
+  ],
+  w7: [
+    ['easy','medium','medium'],
+    ['medium','medium','hard'],
+    ['medium','hard','hard'],
+    ['hard','hard','hard'],
+    ['hard','hard','hard']
+  ],
+  w8: [
+    ['medium','medium','hard'],
+    ['medium','hard','hard'],
+    ['hard','hard','hard'],
+    ['hard','hard','hard'],
+    ['hard','hard','hard']
+  ]
+};
+
+function getQuestionDiff() {
+  const world = WORLDS[state.currentWorld];
+  const lvl = Q_DIFF[world.id];
+  if (!lvl) return 'medium';
+  const qDiffs = lvl[state.currentLevel];
+  if (!qDiffs) return 'medium';
+  return qDiffs[state.currentQ] || 'medium';
+}
+
+// ════════════════════════════════════════
+//                PARTICLES
+// ════════════════════════════════════════
+function createParticles() {
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 25; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.animationDuration = (8 + Math.random() * 12) + 's';
+    p.style.animationDelay = (Math.random() * 10) + 's';
+    p.style.background = Math.random() > 0.5 ? 'var(--accent)' : 'var(--accent2)';
+    container.appendChild(p);
+  }
+}
+
+// ════════════════════════════════════════
+//                 SCREENS
+// ════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'worldmap') renderWorldMap();
+  if (id === 'leaderboard') renderLeaderboard();
+}
+
+// ════════════════════════════════════════
+//               HOME / START
+// ════════════════════════════════════════
+function startGame() {
+  const name = document.getElementById('playerName').value.trim();
+  if (!name) { showNotif('Please enter your name!', 'error'); return; }
+  state.player = name;
+  // Check for saved game
+  const saved = localStorage.getItem('dsaquest_' + name.toLowerCase());
+  if (saved) {
+    const data = JSON.parse(saved);
+    Object.assign(state, data);
+    showNotif('Welcome back, ' + name + '!', 'success');
+  } else {
+    state.xp = 0; state.level = 1; state.hearts = 3;
+    state.streak = 0; state.completed = {};
+    showNotif('Welcome, ' + name + '! Let\'s begin!', 'info');
+  }
+  updateTopbar();
+  showScreen('worldmap');
+}
+
+function loadGame() {
+  const name = document.getElementById('playerName').value.trim();
+  if (!name) { showNotif('Enter your name first!', 'error'); return; }
+  startGame();
+}
+
+// Check if saved game exists
+window.onload = function() {
+  createParticles();
+  // Show saved game button if localStorage has any dsaquest key
+  const keys = Object.keys(localStorage).filter(k => k.startsWith('dsaquest_'));
+  if (keys.length > 0) {
+    document.getElementById('savedGameArea').style.display = 'block';
+  }
+};
+
+// ════════════════════════════════════════
+//               WORLD MAP
+// ════════════════════════════════════════
+function renderWorldMap() {
+  updateTopbar();
+  const grid = document.getElementById('worldsGrid');
+  grid.innerHTML = '';
+  WORLDS.forEach((world, wi) => {
+    const locked = state.xp < world.unlock;
+    const completedLevels = Object.keys(state.completed).filter(k => k.startsWith(world.id)).length;
+    const totalLevels = world.levels;
+    const allDone = completedLevels >= totalLevels;
+    const pct = Math.round((completedLevels / totalLevels) * 100);
+
+    const card = document.createElement('div');
+    card.className = 'world-card' + (locked ? ' locked' : '') + (allDone ? ' completed' : '');
+    card.style.setProperty('--card-accent', world.color);
+
+    let starsHtml = '';
+    if (allDone) {
+      const avgStars = Object.keys(state.completed)
+        .filter(k => k.startsWith(world.id))
+        .reduce((acc, k) => acc + (state.completed[k].stars || 0), 0) / totalLevels;
+      const rounded = Math.round(avgStars);
+      starsHtml = `<div class="star-badge">${'⭐'.repeat(rounded)}${'☆'.repeat(3-rounded)}</div>`;
+    }
+
+    card.innerHTML = `
+      ${locked ? `<div class="lock-badge">🔒</div>` : starsHtml}
+      <div class="world-icon">${world.icon}</div>
+      <div class="world-name" style="color:${world.color}">${world.name}</div>
+      <div class="world-desc">${world.desc}</div>
+      <div style="font-size:0.78rem;color:var(--muted);margin-bottom:0.75rem">
+        ${locked ? `🔓 Unlock at <strong style="color:${world.color}">${world.unlock} XP</strong>` : `${completedLevels}/${totalLevels} levels complete`}
+      </div>
+      <div class="world-progress">
+        <div class="progress-track">
+          <div class="progress-fill" style="width:${locked ? 0 : pct}%;background:${world.color}"></div>
+        </div>
+        <div class="progress-text">${locked ? '0' : pct}%</div>
+      </div>
+    `;
+
+    if (!locked) {
+      card.onclick = () => showLevelSelect(wi);
+    } else {
+      card.onclick = () => showNotif(`Need ${world.unlock - state.xp} more XP to unlock!`, 'error');
+    }
+
+    grid.appendChild(card);
+  });
+}
+
+function updateTopbar() {
+  document.getElementById('avatarInitial').textContent = state.player.charAt(0).toUpperCase();
+  document.getElementById('topbarName').textContent = state.player;
+  state.level = Math.floor(state.xp / 100) + 1;
+  document.getElementById('topbarLevel').textContent = 'Level ' + state.level;
+  const xpInLevel = state.xp % 100;
+  document.getElementById('xpFill').style.width = xpInLevel + '%';
+  document.getElementById('xpLabel').textContent = state.xp + ' XP';
+  // Hearts
+  const hd = document.getElementById('heartsDisplay');
+  hd.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const h = document.createElement('span');
+    h.className = 'heart' + (i >= state.hearts ? ' lost' : '');
+    h.textContent = '❤️';
+    hd.appendChild(h);
+  }
+  // Streak
+  const sb = document.getElementById('streakBadge');
+  if (state.streak >= 2) {
+    sb.style.display = 'flex';
+    document.getElementById('streakNum').textContent = state.streak;
+  } else {
+    sb.style.display = 'none';
+  }
+}
+
+// ════════════════════════════════════════
+//            LEVEL SELECT
+// ════════════════════════════════════════
+function showLevelSelect(worldIndex) {
+  state.currentWorld = worldIndex;
+  const world = WORLDS[worldIndex];
+  document.getElementById('levelWorldTitle').textContent = world.icon + ' ' + world.name;
+  document.getElementById('levelWorldDesc').textContent = world.desc;
+  const grid = document.getElementById('levelsGrid');
+  grid.innerHTML = '';
+  const names = LEVEL_NAMES[world.id];
+  for (let li = 0; li < world.levels; li++) {
+    const key = world.id + '-' + li;
+    const done = !!state.completed[key];
+    const stars = done ? state.completed[key].stars : 0;
+    const locked = false; // All levels always revisitable in an unlocked world
+    const diffs = DIFFICULTIES[li];
+    const card = document.createElement('div');
+    card.className = 'level-card' + (locked ? ' locked-lvl' : '') + (done ? ' done-lvl' : '');
+    card.innerHTML = `
+      <div class="level-num">Level ${li + 1}</div>
+      <div class="level-name">${names[li]}</div>
+      <div class="level-type">3 Questions</div>
+      <div class="level-stars">${done ? '⭐'.repeat(stars) + '☆'.repeat(3-stars) : '▶'}</div>
+      <span class="difficulty-badge ${diffs[2]}">${diffs[2] === 'easy' ? '🟢 Easy · 20s' : diffs[2] === 'medium' ? '🟡 Medium · 35s' : '🔴 Hard · 55s'}</span>
+    `;
+    if (!locked) {
+      card.onclick = () => startLevel(worldIndex, li);
+    } else {
+      card.onclick = () => showNotif('Complete Level ' + li + ' first!', 'error');
+    }
+    grid.appendChild(card);
+  }
+  showScreen('levelselect');
+}
+
+// ════════════════════════════════════════
+//             QUIZ ENGINE
+// ════════════════════════════════════════
+function startLevel(worldIndex, levelIndex) {
+  state.currentWorld = worldIndex;
+  state.currentLevel = levelIndex;
+  state.currentQ = 0;
+  state.score = 0;
+  state.correct = 0;
+  const world = WORLDS[worldIndex];
+  state.questions = QUESTIONS[world.id][levelIndex];
+  document.getElementById('quizBreadcrumb').textContent = world.name + ' › ' + LEVEL_NAMES[world.id][levelIndex];
+  showScreen('quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = state.questions[state.currentQ];
+  const total = state.questions.length;
+  state.answered = false;
+  document.getElementById('qProgress').textContent = `Question ${state.currentQ + 1} of ${total}`;
+  document.getElementById('qProgressFill').style.width = ((state.currentQ / total) * 100) + '%';
+  document.getElementById('qCategory').textContent = q.cat;
+  document.getElementById('qText').textContent = q.q;
+  // Code block
+  const cb = document.getElementById('qCode');
+  if (q.code) { cb.textContent = q.code; cb.style.display = 'block'; }
+  else { cb.style.display = 'none'; }
+  // Options
+  const og = document.getElementById('optionsGrid');
+  og.innerHTML = '';
+  const letters = ['A', 'B', 'C', 'D'];
+  q.opts.forEach((opt, oi) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="opt-letter">${letters[oi]}</span>${opt}`;
+    btn.onclick = () => selectAnswer(oi);
+    og.appendChild(btn);
+  });
+  // Hide explanation and next button
+  document.getElementById('explanationBox').className = 'explanation-box';
+  document.getElementById('nextBtn').style.display = 'none';
+  document.getElementById('liveScore').textContent = state.score;
+  // Timer
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(state.timer);
+  const diff = getQuestionDiff();
+  state.timeLeft = DIFF_TIMES[diff] || 35;
+  state.maxTime = state.timeLeft;
+  updateTimer(diff);
+  state.timer = setInterval(() => {
+    state.timeLeft--;
+    updateTimer(diff);
+    if (state.timeLeft <= 0) {
+      clearInterval(state.timer);
+      if (!state.answered) timeUp();
+    }
+  }, 1000);
+}
+
+function updateTimer(diff) {
+  const td = document.getElementById('timerDisplay');
+  const d = diff || getQuestionDiff();
+  const urgentAt = d === 'easy' ? 7 : d === 'medium' ? 10 : 15;
+  const icon = d === 'easy' ? '🟢' : d === 'medium' ? '🟡' : '🔴';
+  td.textContent = icon + ' ' + state.timeLeft + 's';
+  if (state.timeLeft <= urgentAt) td.classList.add('urgent');
+  else td.classList.remove('urgent');
+}
+
+function timeUp() {
+  if (state.answered) return;
+  state.answered = true;
+  revealAnswer(null);
+  state.streak = 0;
+  showNotif("⏰ Time's up!", 'error');
+}
+
+function selectAnswer(idx) {
+  if (state.answered) return;
+  state.answered = true;
+  clearInterval(state.timer);
+  const q = state.questions[state.currentQ];
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach(b => b.disabled = true);
+  if (idx === q.ans) {
+    btns[idx].classList.add('selected-correct');
+    const bonus = Math.max(10, state.timeLeft * 3);
+    state.score += bonus;
+    state.correct++;
+    state.streak++;
+    document.getElementById('liveScore').textContent = state.score;
+    showNotif(`✅ Correct! +${bonus} pts`, 'success');
+  } else {
+    btns[idx].classList.add('selected-wrong');
+    btns[q.ans].classList.add('reveal-correct');
+    state.streak = 0;
+    showNotif('❌ Incorrect!', 'error');
+  }
+  revealExplanation(q.exp);
+  document.getElementById('nextBtn').style.display = 'block';
+}
+
+function revealAnswer(idx) {
+  const q = state.questions[state.currentQ];
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach(b => b.disabled = true);
+  btns[q.ans].classList.add('reveal-correct');
+  revealExplanation(q.exp);
+  document.getElementById('nextBtn').style.display = 'block';
+}
+
+function revealExplanation(exp) {
+  const box = document.getElementById('explanationBox');
+  box.innerHTML = '<strong>💡 Explanation:</strong> ' + exp;
+  box.classList.add('visible');
+}
+
+function nextQuestion() {
+  state.currentQ++;
+  if (state.currentQ >= state.questions.length) {
+    endLevel();
+  } else {
+    renderQuestion();
+  }
+}
+
+function endLevel() {
+  clearInterval(state.timer);
+  const total = state.questions.length;
+  const acc = Math.round((state.correct / total) * 100);
+  const stars = acc >= 90 ? 3 : acc >= 60 ? 2 : acc >= 30 ? 1 : 0;
+  const world = WORLDS[state.currentWorld];
+  const key = world.id + '-' + state.currentLevel;
+  const prevStars = state.completed[key] ? state.completed[key].stars : 0;
+  const prevScore = state.completed[key] ? state.completed[key].score : 0;
+  const newBest = state.score > prevScore;
+  state.completed[key] = {
+    stars: Math.max(stars, prevStars),
+    score: Math.max(state.score, prevScore)
+  };
+  // Award XP
+  const xpEarned = state.correct * 20 + (stars === 3 ? 30 : stars === 2 ? 15 : 5);
+  state.xp += xpEarned;
+  state.level = Math.floor(state.xp / 100) + 1;
+  // Update leaderboard
+  updateLeaderboard();
+  saveGame();
+  showResults(stars, xpEarned, acc, newBest);
+}
+
+function showResults(stars, xpEarned, acc, newBest) {
+  const emojis = ['😢', '😐', '😊', '⭐', '🏆'];
+  const titles = ['Keep Trying!', 'Not Bad!', 'Good Job!', 'Excellent!', 'Perfect!'];
+  const idx = Math.min(stars + (acc === 100 ? 1 : 0), 4);
+  document.getElementById('resultEmoji').textContent = emojis[idx];
+  document.getElementById('resultTitle').textContent = newBest ? '🎉 New Record! ' + titles[Math.min(stars,3)] : titles[Math.min(stars,3)];
+  document.getElementById('resultScore').textContent = '+' + xpEarned + ' XP';
+  const sd = document.getElementById('starsDisplay');
+  sd.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const s = document.createElement('span');
+    s.textContent = i < stars ? '⭐' : '☆';
+    s.style.opacity = i < stars ? '1' : '0.3';
+    sd.appendChild(s);
+  }
+  document.getElementById('resultStats').innerHTML = `
+    <div class="result-stat">
+      <div class="result-stat-val">${state.correct}/${state.questions.length}</div>
+      <div class="result-stat-lbl">Correct</div>
+    </div>
+    <div class="result-stat">
+      <div class="result-stat-val">${acc}%</div>
+      <div class="result-stat-lbl">Accuracy</div>
+    </div>
+    <div class="result-stat">
+      <div class="result-stat-val">${state.score}</div>
+      <div class="result-stat-lbl">Points</div>
+    </div>
+    <div class="result-stat">
+      <div class="result-stat-val">${state.xp}</div>
+      <div class="result-stat-lbl">Total XP</div>
+    </div>
+  `;
+  showScreen('results');
+}
+
+function retryLevel() {
+  startLevel(state.currentWorld, state.currentLevel);
+}
+
+function confirmExit() {
+  clearInterval(state.timer);
+  if (confirm('Exit quiz? Current progress will be lost.')) {
+    showScreen('levelselect');
+  } else {
+    // Resume timer
+    const resumeDiff = getQuestionDiff();
+    state.timer = setInterval(() => {
+      state.timeLeft--;
+      updateTimer(resumeDiff);
+      if (state.timeLeft <= 0) { clearInterval(state.timer); if (!state.answered) timeUp(); }
+    }, 1000);
+  }
+}
+
+// ════════════════════════════════════════
+//            LEADERBOARD
+// ════════════════════════════════════════
+function updateLeaderboard() {
+  const lb = JSON.parse(localStorage.getItem('dsaquest_leaderboard') || '[]');
+  const existing = lb.find(e => e.name.toLowerCase() === state.player.toLowerCase());
+  const worldsCompleted = WORLDS.filter(w => {
+    const done = Object.keys(state.completed).filter(k => k.startsWith(w.id)).length;
+    return done >= w.levels;
+  }).length;
+  if (existing) {
+    existing.xp = Math.max(existing.xp, state.xp);
+    existing.worlds = worldsCompleted;
+  } else {
+    lb.push({ name: state.player, xp: state.xp, worlds: worldsCompleted });
+  }
+  lb.sort((a, b) => b.xp - a.xp);
+  localStorage.setItem('dsaquest_leaderboard', JSON.stringify(lb.slice(0, 20)));
+}
+
+function showLeaderboard() { showScreen('leaderboard'); }
+
+function renderLeaderboard() {
+  const lb = JSON.parse(localStorage.getItem('dsaquest_leaderboard') || '[]');
+  const medals = ['🥇', '🥈', '🥉'];
+  const body = document.getElementById('lbBody');
+  if (lb.length === 0) {
+    body.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:2rem">No entries yet. Be the first!</td></tr>';
+    return;
+  }
+  body.innerHTML = lb.map((entry, i) => {
+    const isYou = entry.name.toLowerCase() === state.player.toLowerCase();
+    return `<tr class="${isYou ? 'lb-you' : ''}">
+      <td class="lb-rank">${medals[i] || (i + 1)}</td>
+      <td>${entry.name}${isYou ? ' <span style="color:var(--accent);font-size:0.8rem">(You)</span>' : ''}</td>
+      <td style="font-family:var(--mono);color:var(--accent)">${entry.xp}</td>
+      <td style="color:var(--muted)">${entry.worlds}/8</td>
+    </tr>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════
+//              SAVE / LOAD
+// ════════════════════════════════════════
+function saveGame() {
+  const data = {
+    player: state.player, xp: state.xp, level: state.level,
+    hearts: state.hearts, streak: state.streak, completed: state.completed
+  };
+  localStorage.setItem('dsaquest_' + state.player.toLowerCase(), JSON.stringify(data));
+}
+
+// ════════════════════════════════════════
+//            NOTIFICATIONS
+// ════════════════════════════════════════
+function showNotif(msg, type = 'info') {
+  const n = document.createElement('div');
+  n.className = 'notif ' + type;
+  n.textContent = msg;
+  document.body.appendChild(n);
+  setTimeout(() => n.remove(), 2800);
+}
+
+// ════════════════════════════════════════
+//              KEYBOARD
+// ════════════════════════════════════════
+document.addEventListener('keydown', (e) => {
+  const screen = document.querySelector('.screen.active');
+  if (!screen || screen.id !== 'quiz') return;
+  const map = { 'a': 0, 'b': 1, 'c': 2, 'd': 3, '1': 0, '2': 1, '3': 2, '4': 3 };
+  const key = e.key.toLowerCase();
+  if (key in map && !state.answered) selectAnswer(map[key]);
+  if ((key === 'enter' || key === ' ') && state.answered) nextQuestion();
+});
+
+// Enter to start game
+document.getElementById('playerName').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') startGame();
+});
+</script>
+</body>
+</html>
