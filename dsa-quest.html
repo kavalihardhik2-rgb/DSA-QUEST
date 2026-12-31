@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DSA Quest — VTU Edition</title>
+<title>DSA Quest</title>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -791,6 +791,60 @@
     color: white;
   }
 
+  .saved-players-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    justify-content: center;
+    margin-top: 0.75rem;
+    max-width: 500px;
+  }
+
+  .saved-player-btn {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 16px;
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .saved-player-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .saved-player-meta {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  .world-card:focus-visible,
+  .level-card:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 480px) {
+    #home, #worldmap, #levelselect, #quiz, #results, #leaderboard { padding: 1rem; }
+    .question-card { padding: 1.25rem; }
+    .worlds-grid { grid-template-columns: 1fr; }
+    .lb-table th, .lb-table td { padding: 10px 8px; font-size: 0.85rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+    .particles { display: none; }
+  }
+
   /* ══════════════ SCROLL ══════════════ */
   #worldmap, #levelselect, #quiz { overflow-y: auto; }
 </style>
@@ -804,7 +858,7 @@
 <div id="home" class="screen active">
   <div class="logo-area">
     <div class="logo-title">DSA Quest</div>
-    <div class="logo-sub">VTU Edition · Data Structures & Algorithms</div>
+    <div class="logo-sub">Data Structures & Algorithms</div>
   </div>
 
   <p class="tagline">
@@ -820,13 +874,13 @@
 
   <div class="stats-bar" id="globalStats">
     <div class="stat-chip">🌍 Worlds <span>8</span></div>
-    <div class="stat-chip">📝 Questions <span>120+</span></div>
-    <div class="stat-chip">🎓 VTU Syllabus <span>2024</span></div>
+    <div class="stat-chip">📝 Questions <span>120</span></div>
     <div class="stat-chip">⏱ Timed Challenges</div>
   </div>
 
   <div id="savedGameArea" style="display:none">
-    <button class="btn-secondary" onclick="loadGame()">📂 Continue Saved Game</button>
+    <div style="font-size:0.85rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase">📂 Continue Saved Game</div>
+    <div id="savedPlayersList" class="saved-players-list"></div>
   </div>
 </div>
 
@@ -851,7 +905,7 @@
       <div class="streak-badge" id="streakBadge" style="display:none">🔥 <span id="streakNum">0</span></div>
     </div>
     <div class="topbar-right">
-      <div class="hearts" id="heartsDisplay"></div>
+      <div class="hearts" id="heartsDisplay" style="display:none"></div>
       <button class="btn-secondary" style="padding:8px 16px;font-size:0.82rem" onclick="showLeaderboard()">🏆 Board</button>
     </div>
   </div>
@@ -920,10 +974,12 @@
 <div id="leaderboard" class="screen">
   <button class="back-btn" onclick="showScreen('worldmap')">← Back</button>
   <div class="lb-title">🏆 Leaderboard</div>
-  <table class="lb-table" id="lbTable">
-    <thead><tr><th>#</th><th>Player</th><th>XP</th><th>Worlds</th></tr></thead>
-    <tbody id="lbBody"></tbody>
-  </table>
+  <div style="width:100%;max-width:700px;overflow-x:auto">
+    <table class="lb-table" id="lbTable">
+      <thead><tr><th>#</th><th>Player</th><th>XP</th><th>Worlds</th></tr></thead>
+      <tbody id="lbBody"></tbody>
+    </table>
+  </div>
   <button class="btn-primary" onclick="showScreen('worldmap')">Continue →</button>
 </div>
 
@@ -936,49 +992,49 @@ const WORLDS = [
   {
     id: 'w1', icon: '📦', name: 'Array Kingdom',
     desc: 'Master linear data structures — arrays, strings and searching',
-    color: '#00d4ff', levels: 5, xpReward: 50,
+    color: '#00d4ff', levels: 5,
     unlock: 0
   },
   {
     id: 'w2', icon: '📚', name: 'Stack & Queue Realm',
     desc: 'Explore LIFO and FIFO structures — stacks, queues, deques',
-    color: '#7c3aed', levels: 5, xpReward: 80,
+    color: '#7c3aed', levels: 5,
     unlock: 100
   },
   {
     id: 'w3', icon: '🔗', name: 'Linked List Labyrinth',
     desc: 'Navigate singly, doubly and circular linked lists',
-    color: '#10b981', levels: 5, xpReward: 100,
+    color: '#10b981', levels: 5,
     unlock: 200
   },
   {
     id: 'w4', icon: '🌲', name: 'Tree Canopy',
     desc: 'Climb binary trees, BST, AVL and expression trees',
-    color: '#f59e0b', levels: 5, xpReward: 120,
+    color: '#f59e0b', levels: 5,
     unlock: 350
   },
   {
     id: 'w5', icon: '🏔', name: 'Graph Summit',
     desc: 'Traverse graph structures — BFS, DFS, shortest paths',
-    color: '#ef4444', levels: 5, xpReward: 150,
+    color: '#ef4444', levels: 5,
     unlock: 550
   },
   {
     id: 'w6', icon: '🔍', name: 'Search & Sort Dojo',
     desc: 'Master sorting algorithms — bubble, merge, quick, heap',
-    color: '#ec4899', levels: 5, xpReward: 140,
+    color: '#ec4899', levels: 5,
     unlock: 750
   },
   {
     id: 'w7', icon: '⚡', name: 'Hashing Forge',
     desc: 'Hash functions, collision resolution, hash tables',
-    color: '#06b6d4', levels: 5, xpReward: 160,
+    color: '#06b6d4', levels: 5,
     unlock: 1000
   },
   {
     id: 'w8', icon: '♟', name: 'Algorithm Citadel',
     desc: 'Dynamic programming, greedy algorithms, complexity',
-    color: '#84cc16', levels: 5, xpReward: 200,
+    color: '#84cc16', levels: 5,
     unlock: 1300
   }
 ];
@@ -1035,9 +1091,9 @@ printf("%d", arr[2]);`,
       {
         q: "For an array of n=1024 elements, how many comparisons does binary search need in the worst case?",
         code: null,
-        opts: ["10", "512", "1024", "20"],
-        ans: 0,
-        exp: "Binary search has O(log₂ n) complexity. log₂(1024) = 10. So at most 10 comparisons are needed.",
+        opts: ["10", "11", "512", "1024"],
+        ans: 1,
+        exp: "Binary search takes ⌊log₂(n)⌋ + 1 comparisons in the worst case (when the target is not found or found on the final step). ⌊log₂(1024)⌋ + 1 = 10 + 1 = 11.",
         cat: "Searching"
       }
     ],
@@ -1116,9 +1172,9 @@ printf("%d", arr[2]);`,
       {
         q: "For a 100×100 matrix with only 50 non-zero elements, triplet representation saves approximately what fraction of space compared to a full 2D array?",
         code: null,
-        opts: ["50%", "95%", "5%", "10%"],
+        opts: ["50%", "98.5%", "5%", "10%"],
         ans: 1,
-        exp: "Full array: 10,000 elements. Triplet: 3 values per non-zero = 150 values + header. Savings ≈ (10000-150)/10000 ≈ 98.5%. ~95% is the closest answer.",
+        exp: "Full array: 10,000 elements. Triplet: 3 values per non-zero = 150 values. Savings ≈ (10000 - 150) / 10000 = 98.5%.",
         cat: "Sparse Matrix"
       }
     ]
@@ -1130,7 +1186,7 @@ printf("%d", arr[2]);`,
       {
         q: "A stack follows which principle?",
         code: null,
-        opts: ["FIFO — First In First Out", "LIFO — Last In First Out", "FILO — First In Last Out", "LILO — Last In Last Out"],
+        opts: ["FIFO — First In First Out", "LIFO — Last In First Out", "Random Access — Direct Index", "LILO — Last In Last Out"],
         ans: 1,
         exp: "A stack is LIFO: the last element pushed is the first one popped. Think of a pile of plates — you always take the top plate.",
         cat: "Stack · Basics"
@@ -1146,7 +1202,7 @@ printf("%d", arr[2]);`,
       {
         q: "What happens when you try to pop from an empty stack?",
         code: null,
-        opts: ["Returns -1", "Underflow error / exception", "Returns null", "Returns 0"],
+        opts: ["Returns -1 silently", "Stack Underflow error", "Returns null pointer", "Resizes to zero"],
         ans: 1,
         exp: "Popping from an empty stack causes a Stack Underflow condition — an error that must be handled in your implementation.",
         cat: "Stack · Errors"
@@ -1157,7 +1213,7 @@ printf("%d", arr[2]);`,
       {
         q: "Which application uses a stack for checking balanced parentheses?",
         code: null,
-        opts: ["Huffman Coding", "Bracket matching / expression validation", "BFS traversal", "Dijkstra's algorithm"],
+        opts: ["Huffman coding tree", "Bracket validation", "BFS graph traversal", "Dijkstra shortest path"],
         ans: 1,
         exp: "Push opening brackets; for each closing bracket, check if the top of the stack has the matching opener. At end, stack should be empty.",
         cat: "Stack · Applications"
@@ -1184,7 +1240,7 @@ printf("%d", arr[2]);`,
       {
         q: "A queue follows which principle?",
         code: null,
-        opts: ["LIFO", "FIFO — First In First Out", "FILO", "Random access"],
+        opts: ["LIFO — Last In First Out", "FIFO — First In First Out", "Random index access", "Priority sorted order"],
         ans: 1,
         exp: "Queue is FIFO: the first element enqueued is the first one dequeued. Think of a real queue/line at a counter.",
         cat: "Queue · Basics"
@@ -1305,7 +1361,7 @@ pop() → ?`,
       {
         q: "What is the advantage of a doubly linked list over a singly linked list?",
         code: null,
-        opts: ["Uses less memory", "Can be traversed in both directions", "O(1) random access", "Faster searching"],
+        opts: ["Uses less memory per node", "Bidirectional traversal", "O(1) random index access", "Faster linear searching"],
         ans: 1,
         exp: "The extra 'prev' pointer allows traversal in both forward and backward directions. This simplifies deletion (no need for a previous-pointer hack).",
         cat: "Doubly Linked List"
@@ -1313,7 +1369,7 @@ pop() → ?`,
       {
         q: "To delete a node p from a doubly linked list (not the head or tail), which pointers must be updated?",
         code: null,
-        opts: ["Only p->next->prev", "Only p->prev->next", "Both p->prev->next and p->next->prev", "None — just free(p)"],
+        opts: ["Only p->next->prev pointer", "Only p->prev->next pointer", "Both neighbor pointers", "None — just call free(p)"],
         ans: 2,
         exp: "You must: set p->prev->next = p->next AND set p->next->prev = p->prev. Both neighbors must bypass the deleted node.",
         cat: "Doubly Linked List"
@@ -1339,7 +1395,7 @@ pop() → ?`,
       {
         q: "Floyd's cycle detection algorithm uses:",
         code: null,
-        opts: ["One pointer", "Two pointers (slow and fast)", "Three pointers", "A hash set"],
+        opts: ["One head pointer", "Slow & fast pointers", "Three list pointers", "A separate hash set"],
         ans: 1,
         exp: "Floyd's (tortoise and hare): slow moves 1 step, fast moves 2 steps. If there's a cycle, they will meet. O(n) time, O(1) space.",
         cat: "Linked List · Algorithms"
@@ -1357,7 +1413,7 @@ pop() → ?`,
       {
         q: "To reverse a singly linked list iteratively, you need:",
         code: null,
-        opts: ["O(n) extra space", "O(1) extra space (just pointers)", "Recursion", "A stack"],
+        opts: ["O(n) auxiliary array", "O(1) extra pointer space", "Recursive call stack", "An auxiliary stack"],
         ans: 1,
         exp: "Three pointers (prev=NULL, curr=head, next): iterate through, reversing each next pointer. At end, head=prev. O(n) time, O(1) space.",
         cat: "Linked List · Algorithms"
@@ -1412,7 +1468,7 @@ pop() → ?`,
       {
         q: "The height of a tree is defined as:",
         code: null,
-        opts: ["Number of nodes", "Number of edges on the longest path from root to a leaf", "Number of leaves", "Number of levels"],
+        opts: ["Total number of nodes in the tree", "Edges on longest root-to-leaf path", "Total number of leaf nodes", "Number of internal levels"],
         ans: 1,
         exp: "Height = number of edges on the longest root-to-leaf path. A single-node tree has height 0. An empty tree has height -1.",
         cat: "Binary Tree · Terminology"
@@ -1500,7 +1556,7 @@ pop() → ?`,
         code: null,
         opts: ["A", "B", "+", "*"],
         ans: 3,
-        exp: "Expression trees place operators at internal nodes and operands at leaves. The root holds the LAST operation evaluated — multiplication (lower precedence after parentheses resolve).",
+        exp: "Expression trees place operators at internal nodes and operands at leaves. The root holds the operation evaluated LAST — multiplication, because (A + B) is evaluated first inside the parentheses.",
         cat: "Expression Tree"
       }
     ],
@@ -1537,7 +1593,7 @@ pop() → ?`,
       {
         q: "A graph G = (V, E) consists of:",
         code: null,
-        opts: ["Vertices only", "Edges only", "A set of vertices V and a set of edges E", "A root and branches"],
+        opts: ["Only isolated vertices", "Only directed edges", "Vertices V and edges E", "A single root and leaves"],
         ans: 2,
         exp: "A graph is formally defined as G = (V, E) where V is the set of vertices (nodes) and E is the set of edges (connections between vertices).",
         cat: "Graph · Basics"
@@ -1589,7 +1645,7 @@ pop() → ?`,
       {
         q: "Depth First Search (DFS) uses which data structure (explicit or implicit)?",
         code: null,
-        opts: ["Queue", "Stack (call stack for recursion)", "Heap", "Hash table"],
+        opts: ["FIFO Queue", "Call Stack", "Binary Heap", "Hash Table"],
         ans: 1,
         exp: "DFS can be implemented explicitly with a stack, or implicitly through recursion (which uses the call stack). It explores as deep as possible before backtracking.",
         cat: "DFS"
@@ -1597,7 +1653,7 @@ pop() → ?`,
       {
         q: "Which algorithm is used to detect cycles in a directed graph?",
         code: null,
-        opts: ["Prim's algorithm", "DFS with color marking (white/gray/black)", "BFS", "Dijkstra's"],
+        opts: ["Prim's MST algorithm", "DFS with 3-color marking", "Kruskal's algorithm", "Dijkstra's algorithm"],
         ans: 1,
         exp: "During DFS, if we reach a GRAY (currently being processed) vertex, there's a back edge → cycle. White=unvisited, Gray=in-progress, Black=done.",
         cat: "DFS · Applications"
@@ -1615,7 +1671,7 @@ pop() → ?`,
       {
         q: "Dijkstra's algorithm finds:",
         code: null,
-        opts: ["Maximum spanning tree", "Shortest path from a source to all vertices", "All cycles", "Topological order"],
+        opts: ["Maximum spanning tree", "Single-source shortest paths", "All directed graph cycles", "Valid topological order"],
         ans: 1,
         exp: "Dijkstra's finds the shortest (minimum weight) path from a single source to all other vertices. It requires non-negative edge weights.",
         cat: "Shortest Path"
@@ -1738,7 +1794,7 @@ pop() → ?`,
       {
         q: "Which sorting algorithm is most suitable for sorting a large external file (data doesn't fit in RAM)?",
         code: null,
-        opts: ["Quick sort", "Bubble sort", "Merge sort (External sort variant)", "Insertion sort"],
+        opts: ["Randomized quick sort", "Optimized bubble sort", "External merge sort", "Binary insertion sort"],
         ans: 2,
         exp: "External merge sort reads blocks of data from disk, sorts them in memory, and merges sorted runs. Its sequential access pattern is ideal for disk I/O.",
         cat: "External Sorting"
@@ -1756,7 +1812,7 @@ pop() → ?`,
       {
         q: "Counting sort is NOT a comparison-based sort. Its time complexity is:",
         code: null,
-        opts: ["O(n²)", "O(n log n)", "O(n + k) where k is the range of values", "O(k)"],
+        opts: ["O(n² log n)", "O(n log n)", "O(n + k)", "O(k log n)"],
         ans: 2,
         exp: "Counting sort counts occurrences of each value (O(n + k)), then reconstructs the sorted array. Extremely fast when k is small, but wastes space if k is large.",
         cat: "Counting Sort"
@@ -1782,7 +1838,7 @@ pop() → ?`,
       {
         q: "Radix sort sorts numbers by processing:",
         code: null,
-        opts: ["All digits simultaneously", "From most significant to least significant digit (MSD) or vice versa", "Only the first digit", "By comparing full numbers"],
+        opts: ["All digits simultaneously", "Digit by digit (LSD or MSD)", "Only the most significant bit", "Full integer comparisons"],
         ans: 1,
         exp: "Radix sort processes digit by digit — LSD (Least Significant Digit first, using counting sort as stable subroutine) or MSD. Time: O(d × (n + b)) where d=digits, b=base.",
         cat: "Radix Sort"
@@ -1803,7 +1859,7 @@ pop() → ?`,
       {
         q: "The purpose of a hash function is to:",
         code: null,
-        opts: ["Sort data", "Encrypt data", "Map keys to array indices", "Compress data"],
+        opts: ["Sort keys in order", "Encrypt stored data", "Map keys to indices", "Compress large files"],
         ans: 2,
         exp: "A hash function maps a key (string, number, object) to an integer index in a fixed-size array (hash table). Goal: fast O(1) average access.",
         cat: "Hashing · Basics"
@@ -1811,7 +1867,7 @@ pop() → ?`,
       {
         q: "A collision in hashing occurs when:",
         code: null,
-        opts: ["The hash table is empty", "Two different keys map to the same hash value (index)", "The key is not found", "The hash function runs slowly"],
+        opts: ["The hash table has no free slots", "Two keys map to the same index", "The search key is not present", "The hash function is too slow"],
         ans: 1,
         exp: "Collision: two different keys h(k1) = h(k2). Inevitable for large key spaces (birthday paradox). Collision resolution is essential.",
         cat: "Hashing · Collisions"
@@ -1819,7 +1875,7 @@ pop() → ?`,
       {
         q: "The division method hash function h(k) = k mod m works best when m is:",
         code: null,
-        opts: ["A power of 2", "An even number", "A prime number not close to a power of 2", "As large as possible"],
+        opts: ["An exact power of 2", "An even composite number", "A well-chosen prime", "A multiple of ten"],
         ans: 2,
         exp: "A prime m that's not close to 2^p or 10^p ensures better distribution. Powers of 2 only look at the lower bits of k, leading to poor distribution.",
         cat: "Hash Functions"
@@ -1837,7 +1893,7 @@ pop() → ?`,
       {
         q: "In chaining, each slot of the hash table contains:",
         code: null,
-        opts: ["A single value", "A linked list of all keys that hash to that slot", "A binary search tree", "Another hash table"],
+        opts: ["A single stored key", "A linked list of keys", "A balanced AVL tree", "A nested hash table"],
         ans: 1,
         exp: "Chaining (separate chaining): each hash table slot holds a linked list. All keys with the same hash are chained together. Easy to implement, handles high load factors.",
         cat: "Chaining"
@@ -1855,15 +1911,15 @@ pop() → ?`,
       {
         q: "Double hashing uses a secondary hash function to:",
         code: null,
-        opts: ["Verify the key", "Determine the probe step size to avoid clustering", "Sort keys", "Expand the table"],
+        opts: ["Verify the stored key", "Compute the probe step size", "Sort colliding table keys", "Resize the hash table"],
         ans: 1,
         exp: "Double hashing: h(k,i) = (h₁(k) + i×h₂(k)) mod m. The step size h₂(k) varies per key, reducing clustering compared to linear/quadratic probing.",
         cat: "Double Hashing"
       },
       {
-        q: "Which collision resolution technique avoids primary clustering?",
+        q: "Which open addressing technique avoids primary clustering?",
         code: null,
-        opts: ["Linear probing", "Quadratic probing and double hashing", "Chaining", "None of these"],
+        opts: ["Linear probing", "Quadratic probing & double hashing", "Fixed-step linear probing", "None of these techniques"],
         ans: 1,
         exp: "Quadratic probing (h + i²) and double hashing avoid primary clustering (long consecutive filled runs). Quadratic still has secondary clustering.",
         cat: "Collision Resolution"
@@ -1952,7 +2008,7 @@ pop() → ?`,
       {
         q: "NP-complete problems are:",
         code: null,
-        opts: ["Solvable in polynomial time", "Not solvable at all", "Verifiable in polynomial time but no known polynomial algorithm", "Solvable in O(n log n)"],
+        opts: ["Solvable in polynomial time", "Impossible to solve at all", "Poly-time verifiable, no poly-time solver known", "Always solvable in O(n log n)"],
         ans: 2,
         exp: "NP-complete: in NP (solutions verifiable in poly time) AND NP-hard. No known poly-time algorithm exists. P vs NP is the biggest open problem in CS.",
         cat: "Complexity Classes"
@@ -2004,7 +2060,7 @@ pop() → ?`,
       {
         q: "Huffman coding produces:",
         code: null,
-        opts: ["Fixed-length codes for all characters", "Optimal prefix-free variable-length codes (more frequent = shorter code)", "Random codes", "Codes based on alphabetical order"],
+        opts: ["Fixed-length codes for all symbols", "Optimal prefix-free variable codes", "Randomized variable-length codes", "Alphabetical order binary codes"],
         ans: 1,
         exp: "Huffman assigns shorter bit patterns to more frequent characters. It's a greedy algorithm (always merge the two lowest-frequency nodes) producing optimal lossless codes.",
         cat: "Greedy · Huffman"
@@ -2014,7 +2070,7 @@ pop() → ?`,
       {
         q: "Backtracking is used when:",
         code: null,
-        opts: ["A greedy choice always works", "We need to explore all possibilities and prune invalid ones", "The problem has no substructure", "DP gives wrong results"],
+        opts: ["A greedy choice is always optimal", "We explore choices and prune invalid paths", "The problem has no optimal substructure", "Dynamic programming gives wrong results"],
         ans: 1,
         exp: "Backtracking: build a solution incrementally, abandon ('backtrack') when a constraint is violated. Used for N-Queens, Sudoku, graph coloring. Exhaustive but pruned.",
         cat: "Backtracking"
@@ -2026,6 +2082,16 @@ pop() → ?`,
         ans: 1,
         exp: "N-Queens: place N queens on an N×N chessboard such that no two queens share the same row, column, or diagonal. Classic backtracking problem.",
         cat: "Backtracking · N-Queens"
+      }
+    ],
+    [
+      {
+        q: "Amortized analysis is used to:",
+        code: null,
+        opts: ["Find the best-case runtime of an algorithm", "Find average cost per operation over a sequence", "Prove an algorithm is always correct", "Calculate worst-case auxiliary space"],
+        ans: 1,
+        exp: "Amortized analysis averages cost over a sequence. e.g., dynamic array doubling: most appends are O(1), occasional O(n) resize. Amortized cost = O(1) per append.",
+        cat: "Amortized Analysis"
       },
       {
         q: "The time complexity of the divide and conquer approach for finding the maximum element in an array is:",
@@ -2034,16 +2100,6 @@ pop() → ?`,
         ans: 1,
         exp: "Divide: split array in half. Conquer: find max of each half. Combine: return larger. Recurrence T(n) = 2T(n/2) + O(1) solves to O(n) — same as linear scan.",
         cat: "Divide and Conquer"
-      }
-    ],
-    [
-      {
-        q: "Amortized analysis is used to:",
-        code: null,
-        opts: ["Find the best case of an algorithm", "Analyze average cost per operation over a sequence of operations", "Prove an algorithm is correct", "Calculate space complexity"],
-        ans: 1,
-        exp: "Amortized analysis averages cost over a sequence. e.g., dynamic array doubling: most appends are O(1), occasional O(n) resize. Amortized cost = O(1) per append.",
-        cat: "Amortized Analysis"
       },
       {
         q: "The Master Theorem applies to recurrences of the form:",
@@ -2071,19 +2127,15 @@ const LEVEL_NAMES = {
   w2: ['Stack Basics', 'Stack Superpowers', 'Queue Kingdom', 'Deque Dojo', 'DS Applications'],
   w3: ['Linked List 101', 'Doubly Linked', 'Circular Realm', 'Pointer Magic', 'List Mastery'],
   w4: ['Tree Basics', 'Tree Traversal', 'BST Battle', 'AVL & Balance', 'Heap Heaven'],
-  w5: ['Graph Basics', 'BFS Blitz', 'DFS Dungeon', 'Shortest Paths', 'Graph Theory'],
+  w5: ['Graph Basics', 'BFS Blitz', 'DFS Dungeon', 'Shortest Paths & MST', 'Graph Theory'],
   w6: ['O(n²) Sorts', 'Divide & Sort', 'Heap Sort', 'Sort Analysis', 'Special Sorts'],
   w7: ['Hash Basics', 'Collision 101', 'Double Hash', 'Advanced Hash', 'Hash Mastery'],
   w8: ['Complexity', 'Dynamic Prog.', 'Greedy Gold', 'Backtracking', 'Algorithm Boss']
 };
 
-const DIFFICULTIES = [
-  ['easy','easy','medium'],
-  ['easy','medium','medium'],
-  ['medium','medium','hard'],
-  ['medium','hard','hard'],
-  ['hard','hard','hard']
-];
+const SAVE_PREFIX = 'dsaquest:save:';
+const LEADERBOARD_KEY = 'dsaquest:leaderboard';
+const SAVE_VERSION = 1;
 
 // ═══════════════ GAME STATE ═══════════
 let state = {
@@ -2092,11 +2144,12 @@ let state = {
   level: 1,
   hearts: 3,
   streak: 0,
-  completed: {}, // { 'w1-0': { stars: 3, score: 90 } }
+  completed: {}, // { 'w1-0': { stars: 3, score: 90, bestXp: 90 } }
   currentWorld: null,
   currentLevel: null,
   currentQ: 0,
   questions: [],
+  currentOptions: [],
   score: 0,
   correct: 0,
   timer: null,
@@ -2163,10 +2216,17 @@ const Q_DIFF = {
     ['medium','medium','hard'],
     ['medium','hard','hard'],
     ['hard','hard','hard'],
-    ['hard','hard','hard'],
-    ['hard','hard','hard']
+    ['hard','hard'],
+    ['hard','hard','hard','hard']
   ]
 };
+
+function getLevelDifficulty(worldId, levelIndex) {
+  const qDiffs = Q_DIFF[worldId] && Q_DIFF[worldId][levelIndex];
+  if (!qDiffs || qDiffs.length === 0) return 'medium';
+  const rank = { easy: 1, medium: 2, hard: 3 };
+  return qDiffs.reduce((best, d) => (rank[d] > rank[best] ? d : best), 'easy');
+}
 
 function getQuestionDiff() {
   const world = WORLDS[state.currentWorld];
@@ -2175,6 +2235,82 @@ function getQuestionDiff() {
   const qDiffs = lvl[state.currentLevel];
   if (!qDiffs) return 'medium';
   return qDiffs[state.currentQ] || 'medium';
+}
+
+function safeJsonParse(raw, fallback) {
+  if (!raw) return fallback;
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed === null || parsed === undefined ? fallback : parsed;
+  } catch {
+    return fallback;
+  }
+}
+
+function computeBestXpFromStars(stars, qCount) {
+  if (!stars || stars < 1) return 0;
+  const approxCorrect = stars === 3 ? qCount : stars === 2 ? Math.ceil(qCount * 0.6) : 1;
+  return approxCorrect * 20 + (stars === 3 ? 30 : stars === 2 ? 15 : 5);
+}
+
+function normalizeSaveData(raw, fallbackName) {
+  const data = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  const completed = {};
+  if (data.completed && typeof data.completed === 'object') {
+    for (const [k, v] of Object.entries(data.completed)) {
+      if (!v || typeof v !== 'object') continue;
+      const stars = Number(v.stars) || 0;
+      if (stars < 1) continue;
+      const [wId, lvlStr] = k.split('-');
+      const lvlIdx = Number(lvlStr);
+      const qCount = (QUESTIONS[wId] && QUESTIONS[wId][lvlIdx]) ? QUESTIONS[wId][lvlIdx].length : 3;
+      const bestXp = typeof v.bestXp === 'number' ? v.bestXp : computeBestXpFromStars(stars, qCount);
+      completed[k] = {
+        stars,
+        score: Number(v.score) || 0,
+        bestXp
+      };
+    }
+  }
+  const xp = Math.max(0, Number(data.xp) || 0);
+  return {
+    version: SAVE_VERSION,
+    player: (typeof data.player === 'string' && data.player.trim()) ? data.player.trim() : fallbackName,
+    xp,
+    level: Math.floor(xp / 100) + 1,
+    hearts: 3,
+    streak: Math.max(0, Number(data.streak) || 0),
+    completed
+  };
+}
+
+function migrateLegacyStorage() {
+  const legacyLbRaw = localStorage.getItem('dsaquest_leaderboard');
+  if (legacyLbRaw !== null) {
+    const legacyLb = safeJsonParse(legacyLbRaw, null);
+    if (Array.isArray(legacyLb) && !localStorage.getItem(LEADERBOARD_KEY)) {
+      localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(legacyLb));
+    }
+    localStorage.removeItem('dsaquest_leaderboard');
+  }
+
+  const keys = Object.keys(localStorage).filter(k => k.startsWith('dsaquest_') && k !== 'dsaquest_leaderboard');
+  keys.forEach(oldKey => {
+    const slug = oldKey.slice('dsaquest_'.length);
+    if (!slug) {
+      localStorage.removeItem(oldKey);
+      return;
+    }
+    const parsed = safeJsonParse(localStorage.getItem(oldKey), null);
+    const newKey = SAVE_PREFIX + slug;
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      if (!localStorage.getItem(newKey)) {
+        const normalized = normalizeSaveData(parsed, slug);
+        localStorage.setItem(newKey, JSON.stringify(normalized));
+      }
+    }
+    localStorage.removeItem(oldKey);
+  });
 }
 
 // ════════════════════════════════════════
@@ -2206,16 +2342,63 @@ function showScreen(id) {
 // ════════════════════════════════════════
 //               HOME / START
 // ════════════════════════════════════════
+function getSavedPlayers() {
+  const players = [];
+  Object.keys(localStorage)
+    .filter(k => k.startsWith(SAVE_PREFIX))
+    .forEach(k => {
+      const parsed = safeJsonParse(localStorage.getItem(k), null);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        const norm = normalizeSaveData(parsed, k.slice(SAVE_PREFIX.length));
+        players.push({ key: k, data: norm });
+      }
+    });
+  players.sort((a, b) => b.data.xp - a.data.xp);
+  return players;
+}
+
+function renderSavedPlayers() {
+  const area = document.getElementById('savedGameArea');
+  const list = document.getElementById('savedPlayersList');
+  const players = getSavedPlayers();
+  if (players.length === 0) {
+    area.style.display = 'none';
+    list.innerHTML = '';
+    return;
+  }
+  area.style.display = 'block';
+  list.innerHTML = '';
+  players.forEach(({ data }) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'saved-player-btn';
+    const nameSpan = document.createElement('span');
+    nameSpan.textContent = data.player;
+    const metaSpan = document.createElement('span');
+    metaSpan.className = 'saved-player-meta';
+    metaSpan.textContent = `Lv.${data.level} · ${data.xp} XP`;
+    btn.appendChild(nameSpan);
+    btn.appendChild(metaSpan);
+    btn.onclick = () => loadPlayerSave(data.player);
+    list.appendChild(btn);
+  });
+}
+
+function loadPlayerSave(name) {
+  document.getElementById('playerName').value = name;
+  startGame();
+}
+
 function startGame() {
   const name = document.getElementById('playerName').value.trim();
   if (!name) { showNotif('Please enter your name!', 'error'); return; }
   state.player = name;
-  // Check for saved game
-  const saved = localStorage.getItem('dsaquest_' + name.toLowerCase());
-  if (saved) {
-    const data = JSON.parse(saved);
+  const savedRaw = localStorage.getItem(SAVE_PREFIX + name.toLowerCase());
+  const parsed = safeJsonParse(savedRaw, null);
+  if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+    const data = normalizeSaveData(parsed, name);
     Object.assign(state, data);
-    showNotif('Welcome back, ' + name + '!', 'success');
+    showNotif('Welcome back, ' + data.player + '!', 'success');
   } else {
     state.xp = 0; state.level = 1; state.hearts = 3;
     state.streak = 0; state.completed = {};
@@ -2225,32 +2408,42 @@ function startGame() {
   showScreen('worldmap');
 }
 
-function loadGame() {
-  const name = document.getElementById('playerName').value.trim();
-  if (!name) { showNotif('Enter your name first!', 'error'); return; }
-  startGame();
-}
-
 // Check if saved game exists
 window.onload = function() {
   createParticles();
-  // Show saved game button if localStorage has any dsaquest key
-  const keys = Object.keys(localStorage).filter(k => k.startsWith('dsaquest_'));
-  if (keys.length > 0) {
-    document.getElementById('savedGameArea').style.display = 'block';
-  }
+  migrateLegacyStorage();
+  renderSavedPlayers();
 };
 
 // ════════════════════════════════════════
 //               WORLD MAP
 // ════════════════════════════════════════
+function countCompletedLevels(worldId) {
+  return Object.keys(state.completed).filter(k => {
+    const entry = state.completed[k];
+    return k.startsWith(worldId + '-') && entry && entry.stars >= 1;
+  }).length;
+}
+
+function makeCardAccessible(el, onActivate) {
+  el.tabIndex = 0;
+  el.setAttribute('role', 'button');
+  el.onclick = onActivate;
+  el.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      onActivate();
+    }
+  });
+}
+
 function renderWorldMap() {
   updateTopbar();
   const grid = document.getElementById('worldsGrid');
   grid.innerHTML = '';
   WORLDS.forEach((world, wi) => {
     const locked = state.xp < world.unlock;
-    const completedLevels = Object.keys(state.completed).filter(k => k.startsWith(world.id)).length;
+    const completedLevels = countCompletedLevels(world.id);
     const totalLevels = world.levels;
     const allDone = completedLevels >= totalLevels;
     const pct = Math.round((completedLevels / totalLevels) * 100);
@@ -2258,11 +2451,12 @@ function renderWorldMap() {
     const card = document.createElement('div');
     card.className = 'world-card' + (locked ? ' locked' : '') + (allDone ? ' completed' : '');
     card.style.setProperty('--card-accent', world.color);
+    card.setAttribute('aria-label', `${world.name}${locked ? ', locked' : ''}`);
 
     let starsHtml = '';
     if (allDone) {
       const avgStars = Object.keys(state.completed)
-        .filter(k => k.startsWith(world.id))
+        .filter(k => k.startsWith(world.id + '-') && state.completed[k] && state.completed[k].stars >= 1)
         .reduce((acc, k) => acc + (state.completed[k].stars || 0), 0) / totalLevels;
       const rounded = Math.round(avgStars);
       starsHtml = `<div class="star-badge">${'⭐'.repeat(rounded)}${'☆'.repeat(3-rounded)}</div>`;
@@ -2285,9 +2479,9 @@ function renderWorldMap() {
     `;
 
     if (!locked) {
-      card.onclick = () => showLevelSelect(wi);
+      makeCardAccessible(card, () => showLevelSelect(wi));
     } else {
-      card.onclick = () => showNotif(`Need ${world.unlock - state.xp} more XP to unlock!`, 'error');
+      makeCardAccessible(card, () => showNotif(`Need ${world.unlock - state.xp} more XP to unlock!`, 'error'));
     }
 
     grid.appendChild(card);
@@ -2334,24 +2528,21 @@ function showLevelSelect(worldIndex) {
   const names = LEVEL_NAMES[world.id];
   for (let li = 0; li < world.levels; li++) {
     const key = world.id + '-' + li;
-    const done = !!state.completed[key];
-    const stars = done ? state.completed[key].stars : 0;
-    const locked = false; // All levels always revisitable in an unlocked world
-    const diffs = DIFFICULTIES[li];
+    const entry = state.completed[key];
+    const stars = entry ? entry.stars : 0;
+    const done = stars >= 1;
+    const qCount = QUESTIONS[world.id][li].length;
+    const diff = getLevelDifficulty(world.id, li);
     const card = document.createElement('div');
-    card.className = 'level-card' + (locked ? ' locked-lvl' : '') + (done ? ' done-lvl' : '');
+    card.className = 'level-card' + (done ? ' done-lvl' : '');
     card.innerHTML = `
       <div class="level-num">Level ${li + 1}</div>
       <div class="level-name">${names[li]}</div>
-      <div class="level-type">3 Questions</div>
+      <div class="level-type">${qCount} Questions</div>
       <div class="level-stars">${done ? '⭐'.repeat(stars) + '☆'.repeat(3-stars) : '▶'}</div>
-      <span class="difficulty-badge ${diffs[2]}">${diffs[2] === 'easy' ? '🟢 Easy · 20s' : diffs[2] === 'medium' ? '🟡 Medium · 35s' : '🔴 Hard · 55s'}</span>
+      <span class="difficulty-badge ${diff}">${diff === 'easy' ? '🟢 Easy · 20s' : diff === 'medium' ? '🟡 Medium · 35s' : '🔴 Hard · 55s'}</span>
     `;
-    if (!locked) {
-      card.onclick = () => startLevel(worldIndex, li);
-    } else {
-      card.onclick = () => showNotif('Complete Level ' + li + ' first!', 'error');
-    }
+    makeCardAccessible(card, () => startLevel(worldIndex, li));
     grid.appendChild(card);
   }
   showScreen('levelselect');
@@ -2360,12 +2551,22 @@ function showLevelSelect(worldIndex) {
 // ════════════════════════════════════════
 //             QUIZ ENGINE
 // ════════════════════════════════════════
+function shuffleArray(arr) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
 function startLevel(worldIndex, levelIndex) {
   state.currentWorld = worldIndex;
   state.currentLevel = levelIndex;
   state.currentQ = 0;
   state.score = 0;
   state.correct = 0;
+  state.hearts = 3;
   const world = WORLDS[worldIndex];
   state.questions = QUESTIONS[world.id][levelIndex];
   document.getElementById('quizBreadcrumb').textContent = world.name + ' › ' + LEVEL_NAMES[world.id][levelIndex];
@@ -2385,14 +2586,24 @@ function renderQuestion() {
   const cb = document.getElementById('qCode');
   if (q.code) { cb.textContent = q.code; cb.style.display = 'block'; }
   else { cb.style.display = 'none'; }
-  // Options
+  // Options (shuffled, tracked by identity, rendered safely as text)
+  state.currentOptions = shuffleArray(
+    q.opts.map((text, idx) => ({ id: idx, text, isCorrect: idx === q.ans }))
+  );
   const og = document.getElementById('optionsGrid');
   og.innerHTML = '';
   const letters = ['A', 'B', 'C', 'D'];
-  q.opts.forEach((opt, oi) => {
+  state.currentOptions.forEach((opt, oi) => {
     const btn = document.createElement('button');
+    btn.type = 'button';
     btn.className = 'option-btn';
-    btn.innerHTML = `<span class="opt-letter">${letters[oi]}</span>${opt}`;
+    const letterSpan = document.createElement('span');
+    letterSpan.className = 'opt-letter';
+    letterSpan.textContent = letters[oi];
+    const textSpan = document.createElement('span');
+    textSpan.textContent = opt.text;
+    btn.appendChild(letterSpan);
+    btn.appendChild(textSpan);
     btn.onclick = () => selectAnswer(oi);
     og.appendChild(btn);
   });
@@ -2433,7 +2644,8 @@ function updateTimer(diff) {
 function timeUp() {
   if (state.answered) return;
   state.answered = true;
-  revealAnswer(null);
+  state.hearts = Math.max(0, state.hearts - 1);
+  revealAnswer();
   state.streak = 0;
   showNotif("⏰ Time's up!", 'error');
 }
@@ -2443,9 +2655,11 @@ function selectAnswer(idx) {
   state.answered = true;
   clearInterval(state.timer);
   const q = state.questions[state.currentQ];
+  const chosen = state.currentOptions[idx];
+  const correctIdx = state.currentOptions.findIndex(o => o.isCorrect);
   const btns = document.querySelectorAll('.option-btn');
   btns.forEach(b => b.disabled = true);
-  if (idx === q.ans) {
+  if (chosen && chosen.isCorrect) {
     btns[idx].classList.add('selected-correct');
     const bonus = Math.max(10, state.timeLeft * 3);
     state.score += bonus;
@@ -2454,33 +2668,39 @@ function selectAnswer(idx) {
     document.getElementById('liveScore').textContent = state.score;
     showNotif(`✅ Correct! +${bonus} pts`, 'success');
   } else {
-    btns[idx].classList.add('selected-wrong');
-    btns[q.ans].classList.add('reveal-correct');
+    if (btns[idx]) btns[idx].classList.add('selected-wrong');
+    if (correctIdx >= 0 && btns[correctIdx]) btns[correctIdx].classList.add('reveal-correct');
     state.streak = 0;
+    state.hearts = Math.max(0, state.hearts - 1);
     showNotif('❌ Incorrect!', 'error');
   }
   revealExplanation(q.exp);
   document.getElementById('nextBtn').style.display = 'block';
 }
 
-function revealAnswer(idx) {
+function revealAnswer() {
   const q = state.questions[state.currentQ];
+  const correctIdx = state.currentOptions.findIndex(o => o.isCorrect);
   const btns = document.querySelectorAll('.option-btn');
   btns.forEach(b => b.disabled = true);
-  btns[q.ans].classList.add('reveal-correct');
+  if (correctIdx >= 0 && btns[correctIdx]) btns[correctIdx].classList.add('reveal-correct');
   revealExplanation(q.exp);
   document.getElementById('nextBtn').style.display = 'block';
 }
 
 function revealExplanation(exp) {
   const box = document.getElementById('explanationBox');
-  box.innerHTML = '<strong>💡 Explanation:</strong> ' + exp;
+  box.innerHTML = '';
+  const strong = document.createElement('strong');
+  strong.textContent = '💡 Explanation: ';
+  box.appendChild(strong);
+  box.appendChild(document.createTextNode(exp));
   box.classList.add('visible');
 }
 
 function nextQuestion() {
   state.currentQ++;
-  if (state.currentQ >= state.questions.length) {
+  if (state.hearts <= 0 || state.currentQ >= state.questions.length) {
     endLevel();
   } else {
     renderQuestion();
@@ -2491,21 +2711,32 @@ function endLevel() {
   clearInterval(state.timer);
   const total = state.questions.length;
   const acc = Math.round((state.correct / total) * 100);
-  const stars = acc >= 90 ? 3 : acc >= 60 ? 2 : acc >= 30 ? 1 : 0;
+  const stars = state.correct === 0 ? 0 : (acc >= 90 ? 3 : acc >= 60 ? 2 : acc >= 30 ? 1 : 0);
   const world = WORLDS[state.currentWorld];
   const key = world.id + '-' + state.currentLevel;
-  const prevStars = state.completed[key] ? state.completed[key].stars : 0;
-  const prevScore = state.completed[key] ? state.completed[key].score : 0;
+  const prev = state.completed[key];
+  const prevStars = prev ? prev.stars : 0;
+  const prevScore = prev ? prev.score : 0;
+  const prevBestXp = prev
+    ? (typeof prev.bestXp === 'number' ? prev.bestXp : computeBestXpFromStars(prevStars, total))
+    : 0;
   const newBest = state.score > prevScore;
-  state.completed[key] = {
-    stars: Math.max(stars, prevStars),
-    score: Math.max(state.score, prevScore)
-  };
-  // Award XP
-  const xpEarned = state.correct * 20 + (stars === 3 ? 30 : stars === 2 ? 15 : 5);
+
+  const runXp = state.correct === 0
+    ? 0
+    : (state.correct * 20 + (stars === 3 ? 30 : stars === 2 ? 15 : 5));
+  const xpEarned = Math.max(0, runXp - prevBestXp);
+
+  if (stars >= 1 || prevStars >= 1) {
+    state.completed[key] = {
+      stars: Math.max(stars, prevStars),
+      score: Math.max(state.score, prevScore),
+      bestXp: Math.max(runXp, prevBestXp)
+    };
+  }
+
   state.xp += xpEarned;
   state.level = Math.floor(state.xp / 100) + 1;
-  // Update leaderboard
   updateLeaderboard();
   saveGame();
   showResults(stars, xpEarned, acc, newBest);
@@ -2516,7 +2747,7 @@ function showResults(stars, xpEarned, acc, newBest) {
   const titles = ['Keep Trying!', 'Not Bad!', 'Good Job!', 'Excellent!', 'Perfect!'];
   const idx = Math.min(stars + (acc === 100 ? 1 : 0), 4);
   document.getElementById('resultEmoji').textContent = emojis[idx];
-  document.getElementById('resultTitle').textContent = newBest ? '🎉 New Record! ' + titles[Math.min(stars,3)] : titles[Math.min(stars,3)];
+  document.getElementById('resultTitle').textContent = newBest ? '🎉 New Record! ' + titles[idx] : titles[idx];
   document.getElementById('resultScore').textContent = '+' + xpEarned + ' XP';
   const sd = document.getElementById('starsDisplay');
   sd.innerHTML = '';
@@ -2570,41 +2801,75 @@ function confirmExit() {
 //            LEADERBOARD
 // ════════════════════════════════════════
 function updateLeaderboard() {
-  const lb = JSON.parse(localStorage.getItem('dsaquest_leaderboard') || '[]');
-  const existing = lb.find(e => e.name.toLowerCase() === state.player.toLowerCase());
-  const worldsCompleted = WORLDS.filter(w => {
-    const done = Object.keys(state.completed).filter(k => k.startsWith(w.id)).length;
-    return done >= w.levels;
-  }).length;
+  const raw = safeJsonParse(localStorage.getItem(LEADERBOARD_KEY), []);
+  const lb = Array.isArray(raw) ? raw : [];
+  const existing = lb.find(e => e && typeof e.name === 'string' && e.name.toLowerCase() === state.player.toLowerCase());
+  const worldsCompleted = WORLDS.filter(w => countCompletedLevels(w.id) >= w.levels).length;
   if (existing) {
-    existing.xp = Math.max(existing.xp, state.xp);
+    existing.xp = Math.max(existing.xp || 0, state.xp);
     existing.worlds = worldsCompleted;
   } else {
     lb.push({ name: state.player, xp: state.xp, worlds: worldsCompleted });
   }
-  lb.sort((a, b) => b.xp - a.xp);
-  localStorage.setItem('dsaquest_leaderboard', JSON.stringify(lb.slice(0, 20)));
+  lb.sort((a, b) => (b.xp || 0) - (a.xp || 0));
+  localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(lb.slice(0, 20)));
 }
 
 function showLeaderboard() { showScreen('leaderboard'); }
 
 function renderLeaderboard() {
-  const lb = JSON.parse(localStorage.getItem('dsaquest_leaderboard') || '[]');
+  const raw = safeJsonParse(localStorage.getItem(LEADERBOARD_KEY), []);
+  const lb = Array.isArray(raw) ? raw : [];
   const medals = ['🥇', '🥈', '🥉'];
   const body = document.getElementById('lbBody');
+  body.innerHTML = '';
   if (lb.length === 0) {
-    body.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:2rem">No entries yet. Be the first!</td></tr>';
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    td.colSpan = 4;
+    td.style.textAlign = 'center';
+    td.style.color = 'var(--muted)';
+    td.style.padding = '2rem';
+    td.textContent = 'No entries yet. Be the first!';
+    tr.appendChild(td);
+    body.appendChild(tr);
     return;
   }
-  body.innerHTML = lb.map((entry, i) => {
-    const isYou = entry.name.toLowerCase() === state.player.toLowerCase();
-    return `<tr class="${isYou ? 'lb-you' : ''}">
-      <td class="lb-rank">${medals[i] || (i + 1)}</td>
-      <td>${entry.name}${isYou ? ' <span style="color:var(--accent);font-size:0.8rem">(You)</span>' : ''}</td>
-      <td style="font-family:var(--mono);color:var(--accent)">${entry.xp}</td>
-      <td style="color:var(--muted)">${entry.worlds}/8</td>
-    </tr>`;
-  }).join('');
+  lb.forEach((entry, i) => {
+    const name = typeof entry.name === 'string' ? entry.name : 'Unknown';
+    const isYou = name.toLowerCase() === state.player.toLowerCase();
+    const tr = document.createElement('tr');
+    if (isYou) tr.className = 'lb-you';
+
+    const rankTd = document.createElement('td');
+    rankTd.className = 'lb-rank';
+    rankTd.textContent = medals[i] || String(i + 1);
+
+    const nameTd = document.createElement('td');
+    nameTd.textContent = name;
+    if (isYou) {
+      const youSpan = document.createElement('span');
+      youSpan.style.color = 'var(--accent)';
+      youSpan.style.fontSize = '0.8rem';
+      youSpan.textContent = ' (You)';
+      nameTd.appendChild(youSpan);
+    }
+
+    const xpTd = document.createElement('td');
+    xpTd.style.fontFamily = 'var(--mono)';
+    xpTd.style.color = 'var(--accent)';
+    xpTd.textContent = String(entry.xp || 0);
+
+    const worldsTd = document.createElement('td');
+    worldsTd.style.color = 'var(--muted)';
+    worldsTd.textContent = `${entry.worlds || 0}/8`;
+
+    tr.appendChild(rankTd);
+    tr.appendChild(nameTd);
+    tr.appendChild(xpTd);
+    tr.appendChild(worldsTd);
+    body.appendChild(tr);
+  });
 }
 
 // ════════════════════════════════════════
@@ -2612,10 +2877,15 @@ function renderLeaderboard() {
 // ════════════════════════════════════════
 function saveGame() {
   const data = {
-    player: state.player, xp: state.xp, level: state.level,
-    hearts: state.hearts, streak: state.streak, completed: state.completed
+    version: SAVE_VERSION,
+    player: state.player,
+    xp: state.xp,
+    level: state.level,
+    hearts: state.hearts,
+    streak: state.streak,
+    completed: state.completed
   };
-  localStorage.setItem('dsaquest_' + state.player.toLowerCase(), JSON.stringify(data));
+  localStorage.setItem(SAVE_PREFIX + state.player.toLowerCase(), JSON.stringify(data));
 }
 
 // ════════════════════════════════════════
@@ -2633,12 +2903,20 @@ function showNotif(msg, type = 'info') {
 //              KEYBOARD
 // ════════════════════════════════════════
 document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
   const screen = document.querySelector('.screen.active');
   if (!screen || screen.id !== 'quiz') return;
   const map = { 'a': 0, 'b': 1, 'c': 2, 'd': 3, '1': 0, '2': 1, '3': 2, '4': 3 };
   const key = e.key.toLowerCase();
-  if (key in map && !state.answered) selectAnswer(map[key]);
-  if ((key === 'enter' || key === ' ') && state.answered) nextQuestion();
+  if (key in map && !state.answered) {
+    selectAnswer(map[key]);
+    return;
+  }
+  if ((key === 'enter' || key === ' ') && state.answered) {
+    if (e.target && e.target.id === 'nextBtn') return;
+    e.preventDefault();
+    nextQuestion();
+  }
 });
 
 // Enter to start game
