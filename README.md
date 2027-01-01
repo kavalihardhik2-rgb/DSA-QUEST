@@ -2,8 +2,6 @@
 
 An interactive Data Structures & Algorithms quiz and learning game for VTU students.
 
-- **Live Demo:** _Add your GitHub Pages URL after enabling Pages in repository settings_
-- **Screenshot:** _Add a screenshot of the World Map or Quiz screen here_
 
 ## Features
 
